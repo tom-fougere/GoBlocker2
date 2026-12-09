@@ -106,19 +106,23 @@ L'objectif est de développer une version numérique du jeu reprenant les mécan
 
 ### **3.1. Paramètres de création d'une partie**
 
-Tous les paramètres suivants doivent être configurables avant le lancement de la partie.
+Configuration de la version actuelle :
 
 | Paramètre               | Valeurs possibles      | Valeur par défaut |
 | ----------------------- | ---------------------- | ----------------- |
 | Nombre de joueurs       | 2 à 4                  | 2                 |
-| Taille du plateau       | 7 × 7 à 15 × 15        | 7 × 7             |
-| Pions carrés par joueur | 1 à 4                  | 2                 |
-| Pions ronds par joueur  | 1 à 4                  | 2                 |
-| Destruction de murs     | Activée / Désactivée   | Activée           |
+| Taille du plateau       | 7 × 7 à 13 × 13        | 7 × 7             |
+| Pions carrés par joueur | 1 à 4                  | 1                 |
+| Pions ronds par joueur  | 1 à 4                  | 1                 |
+| Destruction de murs     | Désactivée si zéro joker | Activée         |
 | Jokers par joueur       | 0 à 5                  | 1                 |
-| Temps par tour          | 30 à 180 s ou illimité | 90 s              |
+| Temps par tour          | 30 à 180 s ou illimité | Illimité          |
 | Placement initial       | Libre / Aléatoire      | Libre             |
-| Ordre des joueurs       | Aléatoire / Manuel     | Aléatoire         |
+| Ordre des joueurs       | Ordre de l'accueil     | Ordre de l'accueil |
+
+Le placement initial n'est pas chronométré. Le temps est illimité par défaut ; si le chronomètre est activé, la durée proposée est de 90 secondes. Les joueurs 3 et 4 sont ajoutés depuis l'accueil ; un nom vide les exclut de la partie.
+
+Dans la version personnalisable, si le temps expire avant le déplacement, le tour est passé. S'il expire après le déplacement mais avant la construction, un mur valide est construit aléatoirement. Ces choix complètent les règles originales rapportées ci-dessus.
 
 ### **3.2. Taille du plateau**
 
@@ -143,6 +147,7 @@ Ces configurations sont des suggestions d'équilibrage et ne doivent pas constit
 - Permettre de jouer de 2 à 4 joueurs.
 - Attribuer une couleur différente à chaque joueur.
 - Permettre de personnaliser le nom des joueurs.
+- Tous les joueurs sont humains dans l'interface actuelle. Un prototype d'ordinateur local reste dans le code, mais son choix est désactivé.
 - Garantir un nombre et un type de pions identiques pour chaque joueur.
 - Déterminer l'ordre de passage en début de partie.
 - Passer automatiquement au joueur suivant à la fin d'un tour.
@@ -175,6 +180,7 @@ La destruction de murs doit être une fonctionnalité optionnelle et paramétrab
 - Un joker permet de traverser et de détruire un mur.
 - Le mur doit se trouver sur le trajet du pion sélectionné.
 - Un seul mur peut être détruit par tour.
+- Une destination étoilée utilise directement un joker ; l'infobulle indique le mur choisi. Si un trajet sans destruction existe vers cette destination, il est privilégié, la case n'est pas étoilée et aucun joker n'est consommé. Si plusieurs trajets nécessitent chacun une destruction, l'application en choisit un et l'infobulle indique le mur correspondant.
 - La destruction ne dispense pas de construire un nouveau mur.
 - Les murs construits par n'importe quel joueur peuvent être détruits.
 - Les bordures extérieures du plateau ne peuvent pas être détruites.
@@ -219,6 +225,8 @@ La partie se termine automatiquement lorsque l'une des conditions suivantes est 
 - Tous les territoires sont séparés et aucune zone ne contient les pions de plusieurs joueurs.
 - Aucun joueur ne peut effectuer de tour valide.
 
+Une partie peut aussi être close manuellement : les scores à l'arrêt sont affichés, sans attribuer de victoire.
+
 Les jokers restants ne permettent pas de prolonger une partie terminée.
 
 Le classement final est établi selon les critères suivants :
@@ -231,11 +239,11 @@ Le classement final est établi selon les critères suivants :
 
 ### **4.1. Écran de configuration**
 
-- Sélection du nombre de joueurs.
-- Sélection de la taille du plateau.
+- Ajout facultatif des joueurs 3 et 4, avec nom par défaut modifiable.
+- Sélection de la taille par clic sur une grille, après prévisualisation au survol.
 - Configuration du nombre de pions de chaque type.
 - Activation ou désactivation des jokers.
-- Configuration du temps de jeu.
+- Configuration du temps par tour ou choix d'un temps illimité.
 - Choix du mode de placement initial.
 - Bouton de lancement de la partie.
 
@@ -248,10 +256,9 @@ Le classement final est établi selon les critères suivants :
 - Mise en évidence des emplacements de murs disponibles.
 - Affichage des murs pouvant être détruits.
 - Affichage des jokers restants.
-- Affichage du chronomètre.
-- Affichage des scores en temps réel.
-- Coloration des territoires contrôlés.
-- Historique des actions effectuées.
+- Atténuation des pions des autres joueurs.
+- Affichage des victoires de la session.
+- Chronomètre et scores en direct.
 
 ### **4.3. Écran de fin de partie**
 
@@ -261,8 +268,11 @@ Le classement final est établi selon les critères suivants :
 - Taille du plus grand territoire individuel.
 - Nombre de territoires contrôlés.
 - Nombre de tours joués.
+- Coloration des territoires contrôlés et résultats dans le panneau latéral.
 - Possibilité de rejouer avec les mêmes paramètres.
 - Possibilité de créer une nouvelle partie.
+
+Les victoires sont conservées lors des parties rejouées, sans sauvegarde persistante. Une égalité ou une clôture manuelle n'ajoute pas de victoire ; le retour à l'accueil réinitialise ce compteur.
 
 ## **5. Fonctionnalités supplémentaires envisageables**
 
@@ -293,11 +303,13 @@ Le classement final est établi selon les critères suivants :
 | Multijoueur local                   | P0       |
 | Affichage des scores en direct      | P1       |
 | Chronomètre                         | P1       |
-| Historique des actions              | P1       |
-| Intelligence artificielle           | P2       |
+| Historique des actions              | Retiré à la demande de l'utilisateur |
+| Intelligence artificielle locale    | Prototype ajouté le 9 décembre 2026 ; choix désactivé |
 | Multijoueur en ligne                | P2       |
 | Sauvegarde des parties              | P2       |
 
 `P0` : indispensable à la première version.\
 `P1` : amélioration de l'expérience utilisateur.\
 `P2` : évolution ultérieure.
+
+L'état actuel des fonctionnalités, y compris celles qui ont été retirées ou ne sont pas développées, est tenu à jour dans le tableau du [README](README.md).

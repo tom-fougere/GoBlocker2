@@ -1,0 +1,270 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const vm=require('node:vm');
+const fs=require('node:fs');
+
+function makeElement(){
+  const element={children:[],style:{setProperty(key,value){this[key]=value;}},className:'',title:'',attributes:{},hidden:false};
+  Object.defineProperty(element,'innerHTML',{set(){element.children=[];},get(){return '';}});
+  Object.defineProperty(element,'firstChild',{get(){return element.children[0];}});
+  element.classList={add(name){element.className+=' '+name;}};
+  element.append=(...children)=>element.children.push(...children);
+  element.setAttribute=(key,value)=>element.attributes[key]=value;
+  element.focus=()=>{element.focused=true;};
+  element.getBoundingClientRect=()=>({left:0,top:0,width:130,height:130});
+  return element;
+}
+function app(){
+  const elements=Object.fromEntries(['settings','names','setup','game','board','board-preview','board-size-description','add-player2','add-player3','remove-player2','remove-player3','optional-player2','optional-player3','turn','status','controls','hint','players','results','results-winner','results-scores','results-turns','panel-eyebrow','home','primary-action','timer','timer-value'].map(x=>['#'+x,makeElement()]));
+  elements['#settings'].elements=Object.fromEntries(['size','square','round','jokers','placement','order','duration','unlimited','name0','name1','name2','name3','type1','type2','type3'].map(x=>[x,makeElement()]));
+  for(const name of ['type1','type2','type3'])elements['#settings'].elements[name].value='human';
+  elements['#settings'].elements.duration.value='90';
+  elements['#settings'].elements.unlimited.checked=true;
+  Object.assign(elements['#settings'].elements.size,{value:'7'});
+  for(const name of ['name0','name1','name2','name3'])elements['#settings'].elements[name].value='';
+  const document={querySelector:s=>elements[s],querySelectorAll:()=>[],createElement:()=>makeElement()};
+  const context=vm.createContext({document,confirm:()=>true,setInterval:()=>1,clearInterval:()=>{},setTimeout:()=>1,clearTimeout:()=>{}});
+  vm.runInContext(fs.readFileSync('game.js','utf8')+'\n'+fs.readFileSync('ai.js','utf8')+'\n'+fs.readFileSync('app.js','utf8'),context);
+  return {context,elements};
+}
+test('le choix IA est désactivé et affiche son état au survol',()=>{
+  const html=fs.readFileSync('index.html','utf8');
+  for(const i of [1,2,3]){
+    assert.match(html,new RegExp(`name="type${i}" value="ai" disabled`));
+  }
+  assert.equal((html.match(/title="IA non implémentée pour le moment"/g)||[]).length,3);
+});
+test('plateau interactif : aperçu au survol et sélection au clic ou au clavier',()=>{
+  const {context,elements}=app();
+  const form=elements['#settings'];
+  const preview=elements['#board-preview'];
+  assert.equal(preview.children.length,169);
+  assert.equal(preview.children.filter(x=>x.className.includes('preview-active')).length,49);
+  preview.onmousemove({clientX:85,clientY:85});
+  assert.equal(form.elements.size.value,'7');
+  assert.match(elements['#board-size-description'].textContent,/Survol : 9 × 9/);
+  assert.equal(preview.children.filter(x=>x.className.includes('preview-active')).length,49);
+  assert.equal(preview.children.filter(x=>x.className.includes('preview-hover')).length,81);
+  preview.onmouseleave();
+  assert.equal(preview.children.filter(x=>x.className.includes('preview-hover')).length,0);
+  assert.equal(preview.children.filter(x=>x.className.includes('preview-active')).length,49);
+  preview.onclick({clientX:125,clientY:125});
+  assert.equal(form.elements.size.value,'13');
+  preview.onmousemove({clientX:65,clientY:65});
+  assert.equal(preview.children.filter(x=>x.className.includes('preview-active')).length,169);
+  assert.equal(preview.children.filter(x=>x.className.includes('preview-hover')).length,49);
+  const nine=preview.children[8*13+8];nine.onfocus();nine.onclick({stopPropagation(){}});
+  assert.equal(form.elements.size.value,'9');
+  elements['#add-player3'].onclick();
+  assert.equal(elements['#add-player3'].hidden,true);
+  assert.equal(elements['#optional-player3'].hidden,false);
+  assert.equal(form.elements.name3.focused,true);
+  assert.equal(form.elements.name3.value,'Joueur 4');
+  Object.assign(form.elements,{square:{value:'1'},round:{value:'1'},jokers:{value:'1'},placement:{value:'random'},order:{value:'manual'},name0:{value:''},name1:{value:''},name2:{value:'  '},name3:{value:'Camille'}});
+  form.onsubmit({preventDefault(){}});
+  assert.equal(vm.runInContext('state.players.length',context),3);
+  assert.equal(vm.runInContext('state.players[0].name',context),'Joueur 1');
+  assert.equal(vm.runInContext('state.players[2].name',context),'Camille');
+  assert.equal(vm.runInContext('state.players[2].color',context),'#f8c962');
+  assert.equal(vm.runInContext('state.pieces.length',context),6);
+});
+test('cliquer sur une case étoilée détruit le mur annoncé et consomme un joker',()=>{
+  const {context,elements}=app();
+  vm.runInContext(`state={size:7,players:[{name:'A',color:'red',jokers:1},{name:'B',color:'blue',jokers:1}],pieces:[{id:0,owner:0,type:'round',pos:24},{id:1,owner:1,type:'square',pos:48}],walls:new Set([edge(24,25)]),wallOwners:new Map([[edge(24,25),'blue']]),active:0,phase:'move',turns:0}; selected=state.pieces[0];moves=legalMoves(state,selected);render();`,context);
+  const destination=elements['#board'].children[25];
+  assert.match(destination.className,/can-break/);
+  assert.match(destination.title,/4, 4 et 5, 4/);
+  destination.onclick();
+  assert.equal(vm.runInContext('state.players[0].jokers',context),0);
+  assert.equal(vm.runInContext('state.walls.has(edge(24,25))',context),false);
+  assert.equal(vm.runInContext('state.pieces[0].pos',context),25);
+  assert.equal(vm.runInContext('state.phase',context),'wall');
+});
+
+test('un trajet en L sans mur est préféré à un trajet qui consomme un joker',()=>{
+  const {context,elements}=app();
+  vm.runInContext(`state={size:7,players:[{name:'A',color:'red',jokers:1},{name:'B',color:'blue',jokers:0}],pieces:[{id:0,owner:0,type:'round',pos:24},{id:1,owner:1,type:'square',pos:48}],walls:new Set([edge(24,25)]),wallOwners:new Map([[edge(24,25),'blue']]),active:0,phase:'move',turns:0};selected=state.pieces[0];moves=legalMoves(state,selected);render();`,context);
+  const destination=elements['#board'].children[32];
+  assert.doesNotMatch(destination.className,/can-break/);
+  destination.onclick();
+  assert.equal(vm.runInContext('state.players[0].jokers',context),1);
+  assert.equal(vm.runInContext('state.walls.has(edge(24,25))',context),true);
+  assert.equal(vm.runInContext('state.pieces[0].pos',context),32);
+});
+
+test('le temps illimité est choisi par défaut et la durée peut être réactivée',()=>{
+  const {elements}=app();const form=elements['#settings'];
+  assert.equal(form.elements.unlimited.checked,true);
+  assert.equal(form.elements.duration.disabled,true);
+  form.elements.unlimited.checked=false;form.elements.unlimited.onchange();
+  assert.equal(form.elements.duration.disabled,false);
+  assert.equal(form.elements.duration.value,'90');
+  assert.match(fs.readFileSync('index.html','utf8'),/name="unlimited" checked/);
+});
+
+test('les pions inactifs sont atténués pendant la partie, puis tous visibles à la fin',()=>{
+  const {context,elements}=app();
+  vm.runInContext(`state={size:7,players:[{name:'A',color:'red',jokers:0},{name:'B',color:'blue',jokers:0}],pieces:[{id:0,owner:0,type:'square',pos:0},{id:1,owner:1,type:'round',pos:48}],walls:new Set(),wallOwners:new Map(),active:0,phase:'move',turns:0};render();`,context);
+  assert.doesNotMatch(elements['#board'].children[0].children[0].className,/inactive/);
+  assert.match(elements['#board'].children[48].children[0].className,/inactive/);
+  vm.runInContext("state.active=1;render()",context);
+  assert.match(elements['#board'].children[0].children[0].className,/inactive/);
+  assert.doesNotMatch(elements['#board'].children[48].children[0].className,/inactive/);
+  vm.runInContext("state.phase='finished';render()",context);
+  assert.doesNotMatch(elements['#board'].children[0].children[0].className,/inactive/);
+});
+
+test('fin de partie : classement dans le panneau, territoires colorés et victoire comptée une seule fois',()=>{
+  const {context,elements}=app();
+  vm.runInContext(`state={size:7,players:[{name:'A',color:'red',jokers:0},{name:'B',color:'blue',jokers:0}],pieces:[{id:0,owner:0,type:'square',pos:0},{id:1,owner:1,type:'round',pos:48}],walls:new Set(),wallOwners:new Map(),active:0,phase:'finished',turns:12};for(let y=0;y<7;y++)state.walls.add(edge(y*7+3,y*7+4));render();render();`,context);
+  assert.equal(elements['#results'].hidden,false);
+  assert.equal(elements['#results-winner'].textContent,'Victoire de A');
+  assert.equal(elements['#results-scores'].children[0].children[3].textContent,'28 cases');
+  assert.match(elements['#results-scores'].children[0].children[2].children[1].textContent,/1 victoire/);
+  assert.equal(elements['#board'].children[0].style['--territory-color'],'red');
+  assert.equal(elements['#board'].children[48].style['--territory-color'],'blue');
+  assert.equal(vm.runInContext("wins.get('red')",context),1);
+  assert.equal(elements['#primary-action'].textContent,'Rejouer');
+  elements['#home'].onclick();
+  assert.equal(elements['#game'].hidden,true);
+  assert.equal(elements['#setup'].hidden,false);
+  assert.equal(vm.runInContext('wins.size',context),0);
+});
+
+test('rejouer conserve les victoires et la configuration existante',()=>{
+  const {context,elements}=app();
+  const form=elements['#settings'];
+  Object.assign(form.elements,{size:{value:'9'},square:{value:'1'},round:{value:'2'},jokers:{value:'2'},placement:{value:'random'},order:{value:'manual'},name0:{value:'Alice'},name1:{value:'Bob'}});
+  form.requestSubmit=()=>form.onsubmit({preventDefault(){}});
+  vm.runInContext("wins.set('#27e1c4',2);state={phase:'finished'}",context);
+  elements['#primary-action'].onclick();
+  assert.equal(vm.runInContext('state.size',context),9);
+  assert.equal(vm.runInContext('state.pieces.length',context),6);
+  assert.equal(vm.runInContext('state.players[0].name',context),'Alice');
+  assert.equal(vm.runInContext('state.players[0].jokers',context),2);
+  assert.match(elements['#players'].children[0].children[1].children[1].textContent,/2 victoires/);
+  assert.equal(elements['#primary-action'].textContent,'Clore la partie');
+});
+
+test('clore une partie affiche les scores sans enregistrer de victoire',()=>{
+  const {context,elements}=app();
+  vm.runInContext(`state={size:7,players:[{name:'A',color:'red',jokers:0},{name:'B',color:'blue',jokers:0}],pieces:[{id:0,owner:0,type:'square',pos:0},{id:1,owner:1,type:'round',pos:48}],walls:new Set(),wallOwners:new Map(),active:0,phase:'move',turns:2};for(let y=0;y<7;y++)state.walls.add(edge(y*7+3,y*7+4));render();`,context);
+  elements['#primary-action'].onclick();
+  assert.match(elements['#results-winner'].textContent,/Partie interrompue/);
+  assert.equal(vm.runInContext('wins.size',context),0);
+  assert.equal(elements['#primary-action'].textContent,'Rejouer');
+});
+
+test('une zone contestée reste sans couleur et une égalité ne donne pas de victoire',()=>{
+  const {context,elements}=app();
+  vm.runInContext(`state={size:7,players:[{name:'A',color:'red',jokers:0},{name:'B',color:'blue',jokers:0}],pieces:[{id:0,owner:0,type:'square',pos:0},{id:1,owner:1,type:'round',pos:48}],walls:new Set(),wallOwners:new Map(),active:0,phase:'finished',turns:0};render();`,context);
+  assert.doesNotMatch(elements['#board'].children[0].className,/territory/);
+  assert.match(elements['#results-winner'].textContent,/Égalité/);
+  assert.equal(vm.runInContext('wins.size',context),0);
+});
+
+test('le temps écoulé avant un déplacement passe le tour',()=>{
+  const {context,elements}=app();
+  vm.runInContext(`state={size:7,duration:30,players:[{name:'A',color:'red',jokers:0},{name:'B',color:'blue',jokers:0}],pieces:[{id:0,owner:0,type:'square',pos:0},{id:1,owner:1,type:'round',pos:48}],walls:new Set(),wallOwners:new Map(),active:0,phase:'move',turns:0};startClock();render();deadline=Date.now()-1;checkExpiry();`,context);
+  assert.equal(vm.runInContext('state.active',context),1);
+  assert.equal(vm.runInContext('state.turns',context),0);
+  assert.equal(elements['#timer-value'].textContent,'0:30');
+});
+
+test('après un déplacement, le temps écoulé construit un mur et avance',()=>{
+  const {context,elements}=app();
+  vm.runInContext(`state={size:7,duration:30,players:[{name:'A',color:'red',jokers:0},{name:'B',color:'blue',jokers:0}],pieces:[{id:0,owner:0,type:'square',pos:0},{id:1,owner:1,type:'round',pos:48}],walls:new Set(),wallOwners:new Map(),active:0,phase:'move',turns:0};startClock();applyMove(legalMoves(state,state.pieces[0])[0]);deadline=Date.now()-1;checkExpiry();`,context);
+  assert.equal(vm.runInContext('state.walls.size',context),1);
+  assert.equal(vm.runInContext('state.active',context),1);
+  assert.equal(vm.runInContext('state.turns',context),1);
+});
+
+test('scores en direct et temps illimité',()=>{
+  const {context,elements}=app();
+  vm.runInContext(`state={size:7,duration:0,players:[{name:'A',color:'red',jokers:0},{name:'B',color:'blue',jokers:0}],pieces:[{id:0,owner:0,type:'square',pos:0},{id:1,owner:1,type:'round',pos:48}],walls:new Set(),wallOwners:new Map(),active:0,phase:'move',turns:0};for(let y=0;y<7;y++)state.walls.add(edge(y*7+3,y*7+4));startClock();render();`,context);
+  assert.match(elements['#players'].children[0].children[1].children[1].textContent,/28 cases/);
+  assert.match(elements['#players'].children[1].children[1].children[1].textContent,/21 cases/);
+  assert.equal(elements['#timer-value'].textContent,'Illimité');
+  assert.equal(vm.runInContext('deadline',context),null);
+});
+
+test('réglage du chronomètre conservé et option illimitée',()=>{
+  const {context,elements}=app();
+  const form=elements['#settings'];
+  Object.assign(form.elements,{square:{value:'1'},round:{value:'1'},jokers:{value:'1'},placement:{value:'random'},name0:{value:'A'},name1:{value:'B'}});
+  form.elements.duration.value='45';form.elements.unlimited.checked=false;
+  form.onsubmit({preventDefault(){}});
+  assert.equal(vm.runInContext('state.duration',context),45);
+  assert.equal(elements['#timer-value'].textContent,'0:45');
+  vm.runInContext("state.phase='finished'",context);
+  form.elements.unlimited.checked=true;
+  form.elements.unlimited.onchange();
+  assert.equal(form.elements.duration.disabled,true);
+  form.onsubmit({preventDefault(){}});
+  assert.equal(vm.runInContext('state.duration',context),0);
+  assert.equal(elements['#timer-value'].textContent,'Illimité');
+});
+
+test('un ordinateur place ses pions puis joue un tour complet',()=>{
+  const {context,elements}=app();
+  vm.runInContext(`state={size:7,duration:0,players:[{name:'Humain',color:'red',jokers:0,remaining:{square:1,round:0}},{name:'Ordi',color:'blue',isAI:true,jokers:1,remaining:{square:1,round:0}}],pieces:[{id:0,owner:0,type:'square',pos:0}],walls:new Set(),wallOwners:new Map(),active:1,phase:'placement',sequence:[1],turns:0};render();playAI();`,context);
+  assert.equal(vm.runInContext('state.pieces.length',context),2);
+  assert.equal(vm.runInContext('state.phase',context),'move');
+  vm.runInContext('state.active=1;render()',context);
+  assert.match(elements['#players'].children[1].children[1].children[0].textContent,/IA/);
+  const before=vm.runInContext('state.pieces[1].pos',context);
+  elements['#board'].children[before].onclick();
+  assert.equal(vm.runInContext('selected',context),null);
+  vm.runInContext('playAI()',context);
+  assert.equal(vm.runInContext('state.phase',context),'wall');
+  assert.notEqual(vm.runInContext('state.pieces[1].pos',context),before);
+  vm.runInContext('playAI()',context);
+  assert.equal(vm.runInContext('state.turns',context),1);
+  assert.equal(vm.runInContext('state.walls.size',context),1);
+  assert.equal(vm.runInContext('state.active',context),0);
+});
+
+test('choix de l’ordinateur conservé et action en attente annulée au retour à l’accueil',()=>{
+  const {context,elements}=app();let queued;
+  context.setTimeout=callback=>{queued=callback;return 7;};
+  const form=elements['#settings'];
+  Object.assign(form.elements,{square:{value:'1'},round:{value:'1'},jokers:{value:'1'},placement:{value:'random'},name0:{value:'A'},name1:{value:'B'}});
+  form.elements.type1.value='ai';
+  form.onsubmit({preventDefault(){}});
+  assert.equal(vm.runInContext('state.players[1].isAI',context),true);
+  vm.runInContext('state.active=1;render()',context);
+  assert.equal(typeof queued,'function');
+  elements['#home'].onclick();
+  queued();
+  assert.equal(vm.runInContext('state',context),null);
+  assert.equal(elements['#setup'].hidden,false);
+});
+
+test('supprimer un joueur facultatif le retire de la partie et réinitialise son type',()=>{
+  const {context,elements}=app();const form=elements['#settings'];
+  elements['#add-player2'].onclick();form.elements.name2.value='Camille';form.elements.type2.value='ai';
+  elements['#remove-player2'].onclick();
+  assert.equal(elements['#optional-player2'].hidden,true);
+  assert.equal(elements['#add-player2'].hidden,false);
+  assert.equal(elements['#add-player2'].focused,true);
+  assert.equal(form.elements.name2.value,'');assert.equal(form.elements.type2.value,'human');
+  Object.assign(form.elements,{square:{value:'1'},round:{value:'1'},jokers:{value:'1'},placement:{value:'random'}});
+  form.onsubmit({preventDefault(){}});
+  assert.equal(vm.runInContext('state.players.length',context),2);
+  elements['#add-player2'].onclick();assert.equal(form.elements.name2.value,'Joueur 3');
+});
+
+test('le choix humain ou IA reste associé à chaque joueur après une revanche',()=>{
+  const {context,elements}=app();
+  const form=elements['#settings'];
+  Object.assign(form.elements,{square:{value:'1'},round:{value:'1'},jokers:{value:'1'},placement:{value:'random'},name0:{value:'A'},name1:{value:'B'},name2:{value:'C'}});
+  form.elements.type1.value='ai';form.elements.type2.value='human';
+  form.requestSubmit=()=>form.onsubmit({preventDefault(){}});
+  form.requestSubmit();
+  assert.equal(vm.runInContext('state.players[1].isAI',context),true);
+  assert.equal(vm.runInContext('state.players[2].isAI',context),false);
+  vm.runInContext("state.phase='finished'",context);
+  elements['#primary-action'].onclick();
+  assert.equal(vm.runInContext('state.players[1].isAI',context),true);
+  assert.equal(vm.runInContext('state.players[2].isAI',context),false);
+});

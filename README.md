@@ -1,8 +1,57 @@
 # Go Blocker II
 
-Jeu de strat�gie en local pour 2 � 4 joueurs. Ouvrir `index.html` dans un navigateur moderne pour jouer. Les r�gles et le p�rim�tre figurent dans [REGLES.md](REGLES.md) et [AGENTS.md](AGENTS.md).
+Jeu de territoire pour 2 à 4 joueurs, sur un même écran. Chaque joueur déplace ses pions et construit des murs pour contrôler le plus de cases possible. Les règles détaillées et les choix de la version personnalisable sont dans [REGLES.md](REGLES.md).
 
-Les joueurs placent leurs pions, puis d�placent un pion et construisent un mur � chaque tour. Les zones contenant les pions d'un seul joueur lui appartiennent. Les zones partag�es ou vides ne rapportent aucun point.
+## Démarrer
 
-Pour lancer les v�rifications : `node --test game.test.js`.
+Ouvrir `index.html` dans un navigateur moderne. L'application fonctionne localement, sans installation ni serveur. Aucun compte n'est nécessaire.
 
+## Configurer une partie
+
+- Les deux premiers joueurs sont toujours présents. Utiliser les cartes « + » pour ajouter les joueurs 3 et 4 ; leurs noms sont modifiables et la croix sur leur carte permet de les supprimer. Un champ supplémentaire vide n'ajoute pas de joueur.
+- Tous les joueurs sont humains. L'option IA est désactivée sur l'écran d'accueil.
+- Sur la grille de configuration, survoler une case pour prévisualiser une taille, puis cliquer pour la choisir. La sélection turquoise et le survol rouge sont distincts. La taille va de 7 × 7 à 13 × 13 ; elle vaut 7 × 7 par défaut. Sur écran tactile, toucher la grille. Les boutons numérotés permettent aussi de choisir au clavier.
+- Chaque joueur possède par défaut un pion carré, un pion rond et un joker. On peut choisir de 1 à 4 pions de chaque forme et de 0 à 5 jokers par joueur ; zéro désactive la destruction.
+- Le placement initial peut être libre ou aléatoire. En placement libre, l'ordre s'inverse après chaque cycle. Les tours suivent l'ordre des joueurs affichés à l'accueil.
+- Le temps par tour est illimité par défaut. Décocher « Temps illimité » pour activer le chronomètre : la durée proposée est alors de 90 secondes et peut être réglée de 30 à 180 secondes. Le placement initial n'est pas chronométré.
+
+## Jouer
+
+En placement libre, choisir une forme puis une case. Ensuite, à chaque tour, sélectionner un pion, cliquer sur une destination éclairée puis construire un mur sur l'un des emplacements en pointillés. Les pions des autres joueurs sont atténués ; les murs portent la couleur du joueur qui les a construits.
+
+Une destination marquée d'une étoile traverse un mur et consomme un joker. L'infobulle précise le mur qui sera détruit. Le clic effectue directement ce déplacement, puis le joueur doit construire un nouveau mur. Si un trajet sans destruction mène à cette case, notamment pour un pion rond qui peut y parvenir par deux trajets en L, il est choisi en priorité : la case n'a pas d'étoile et aucun joker n'est consommé. Si plusieurs trajets nécessitent chacun de casser un mur, l'application en choisit un et l'infobulle indique le mur correspondant.
+
+Le panneau indique le temps restant, les scores en direct et les jokers. Si le temps expire avant le déplacement, le tour est passé. S'il expire après le déplacement mais avant la pose du mur, un mur valide est choisi aléatoirement. Le chronomètre repart au tour suivant.
+
+Un pion carré avance d'une ou deux cases en ligne droite, horizontalement ou verticalement. Un pion rond avance d'une case dans ces directions et peut poursuivre d'une seconde case en tournant à 90°. Un pion ne peut pas traverser un autre pion ni finir sur une case occupée. Un joueur sans tour valide est passé.
+
+## Fin de partie
+
+La partie s'arrête lorsque les joueurs sont tous séparés dans leurs zones ou lorsqu'aucun ne peut jouer. Une zone contenant des pions d'un seul joueur lui rapporte un point par case ; les zones vides ou partagées ne rapportent rien. Le plus grand territoire individuel départage les joueurs à égalité de points ; si ce critère est également identique, l'égalité est maintenue.
+
+Les territoires contrôlés sont colorés et le classement apparaît dans le panneau latéral. « Rejouer » conserve les paramètres et le nombre de victoires pour la session en cours. Une égalité n'ajoute pas de victoire. « Écran d'accueil » remet les victoires à zéro. Pendant une partie, « Clore la partie » affiche les scores au moment de l'arrêt sans attribuer de victoire.
+
+Les données sont conservées uniquement en mémoire : recharger ou fermer la page interrompt la session.
+
+## État des fonctionnalités
+
+| Fonctionnalité | État | Précisions |
+| --- | --- | --- |
+| Jeu local, configuration, jokers et résultats | Ajoutés | 2 à 4 joueurs, sur un écran |
+| Chronomètre et scores en direct | Ajoutés | Temps configurable ou illimité |
+| Joueurs contrôlés par ordinateur | Indisponibles | Un prototype local ajouté le 9 décembre 2026 reste dans le code, mais le choix est désactivé dans l'interface |
+| Historique des actions | Retiré | Supprimé à la demande de l'utilisateur |
+| Jeu en ligne, sauvegarde et niveaux de difficulté | Non développés | Évolutions possibles |
+| Annulation d'un coup | Non développée | Présente uniquement sur la maquette |
+
+## Développement et tests
+
+Le projet utilise HTML, CSS et JavaScript sans dépendance de production. `game.js` contient les calculs des règles, `ai.js` choisit les coups de l'ordinateur, `app.js` gère les interactions, et `index.html` / `style.css` définissent l'interface. Les instructions destinées aux agents figurent dans [AGENTS.md](AGENTS.md).
+
+Avec Node.js installé, lancer à la racine du projet :
+
+```sh
+node --test game.test.js ai.test.js ui.test.js
+```
+
+Les tests couvrent notamment les déplacements, les jokers, les territoires, la fin de partie et certains parcours d'interface simulés. Ils ne remplacent pas une vérification visuelle et interactive dans un navigateur.

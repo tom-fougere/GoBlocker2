@@ -1,2 +1,42 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Go Blocker II</title><link rel="stylesheet" href="style.css"></head><body><header><strong>GO BLOCKER <span>II</span></strong><small>Partie locale</small></header><main><section id="setup"><p class="eyebrow">JEU DE STRAT�GIE LOCAL</p><h1>� chacun son territoire.</h1><p>D�placez vos pions, construisez des murs et prenez le contr�le du plateau.</p><form id="settings"><div class="fields"><label>Joueurs<select name="players"><option>2</option><option>3</option><option>4</option></select></label><label>Taille du plateau<select name="size"></select></label><label>Pions carr�s par joueur<select name="square"></select></label><label>Pions ronds par joueur<select name="round"></select></label><label>Jokers par joueur<select name="jokers"></select></label><label>Placement<select name="placement"><option value="free">Libre</option><option value="random">Al�atoire</option></select></label><label>Ordre des joueurs<select name="order"><option value="manual">Manuel</option><option value="random">Al�atoire</option></select></label></div><div id="names"></div><button type="submit">Commencer la partie </button></form></section><section id="game" hidden><div class="board-wrap"><div id="board" aria-label="Plateau de jeu"></div></div><aside><p class="eyebrow">PARTIE LOCALE</p><h1 id="turn"></h1><p id="status"></p><div id="controls"></div><div id="players"></div><p id="hint"></p><button class="secondary" id="restart">Nouvelle partie</button></aside></section></main><script src="game.js"></script><script src="app.js"></script></body></html>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Go Blocker II</title><link rel="stylesheet" href="style.css"></head><body><header><strong>GO BLOCKER <span>II</span></strong><small>Partie locale</small></header><main><section id="setup">
+  <div class="setup-intro"><p class="eyebrow">JEU DE STRATÉGIE LOCAL</p><h1>À chacun son <span>territoire.</span></h1><p>Réunissez vos joueurs, choisissez votre terrain et tracez votre chemin vers la victoire.</p></div>
+  <form id="settings" class="setup-layout">
+    <div class="setup-main">
+      <section class="setup-card"><div class="setup-heading"><div><span class="setup-number">01</span><h2>Les joueurs</h2></div><span class="setup-caption">2 à 4 joueurs</span></div>
+        <div id="names" class="name-grid">
+          <div class="player-config player-card"><label class="player-name"><span><i class="name-dot" style="--color:#27e1c4"></i> Joueur 1</span><input maxlength="24" name="name0" placeholder="Joueur 1" autocomplete="off"></label><div class="player-type-row"><span class="player-type-caption">Type</span><span class="player-human-badge">Humain</span></div></div>
+          <div class="player-config player-card"><label class="player-name"><span><i class="name-dot" style="--color:#ff817c"></i> Joueur 2</span><input maxlength="24" name="name1" placeholder="Joueur 2" autocomplete="off"></label><fieldset class="player-type"><legend>Type de joueur 2</legend><label class="type-option"><input type="radio" name="type1" value="human" checked><span>Humain</span></label><label class="type-option type-option-unavailable" title="IA non implémentée pour le moment"><input type="radio" name="type1" value="ai" disabled aria-label="IA non implémentée pour le moment"><span>IA</span></label></fieldset></div>
+          <div class="player-slot"><button type="button" class="add-player" id="add-player2" aria-label="Ajouter le joueur 3"><span class="add-player-icon" aria-hidden="true"></span><span>Ajouter un joueur</span></button><div class="optional-player player-config player-card" id="optional-player2" hidden><button type="button" class="remove-player" id="remove-player2" aria-label="Supprimer le joueur 3" title="Supprimer le joueur 3">×</button><label class="player-name"><span><i class="name-dot" style="--color:#b78aff"></i> Joueur 3</span><input maxlength="24" name="name2" placeholder="Joueur 3" autocomplete="off"></label><fieldset class="player-type"><legend>Type de joueur 3</legend><label class="type-option"><input type="radio" name="type2" value="human" checked><span>Humain</span></label><label class="type-option type-option-unavailable" title="IA non implémentée pour le moment"><input type="radio" name="type2" value="ai" disabled aria-label="IA non implémentée pour le moment"><span>IA</span></label></fieldset></div></div>
+          <div class="player-slot"><button type="button" class="add-player" id="add-player3" aria-label="Ajouter le joueur 4"><span class="add-player-icon" aria-hidden="true"></span><span>Ajouter un joueur</span></button><div class="optional-player player-config player-card" id="optional-player3" hidden><button type="button" class="remove-player" id="remove-player3" aria-label="Supprimer le joueur 4" title="Supprimer le joueur 4">×</button><label class="player-name"><span><i class="name-dot" style="--color:#f8c962"></i> Joueur 4</span><input maxlength="24" name="name3" placeholder="Joueur 4" autocomplete="off"></label><fieldset class="player-type"><legend>Type de joueur 4</legend><label class="type-option"><input type="radio" name="type3" value="human" checked><span>Humain</span></label><label class="type-option type-option-unavailable" title="IA non implémentée pour le moment"><input type="radio" name="type3" value="ai" disabled aria-label="IA non implémentée pour le moment"><span>IA</span></label></fieldset></div></div>
+        </div>
+      </section>
+      <section class="setup-card"><div class="setup-heading"><div><span class="setup-number">02</span><h2>Règles de la partie</h2></div></div><div class="settings-grid">
+        <label><span>■ &nbsp; Pions carrés <small>par joueur</small></span><select name="square"></select></label>
+        <label><span>● &nbsp; Pions ronds <small>par joueur</small></span><select name="round"></select></label>
+        <label><span>✦ &nbsp; Jokers <small>par joueur</small></span><select name="jokers"></select></label>
+        <label>Placement<select name="placement"><option value="free">Libre</option><option value="random">Aléatoire</option></select></label>
+        <label>Temps par tour (secondes)<input type="number" name="duration" min="30" max="180" step="1" value="90" required disabled></label>
+        <label class="unlimited-option"><input type="checkbox" name="unlimited" checked> Temps illimité</label>
+
+      </div></section>
+    </div>
+    <div class="setup-side"><section class="setup-card board-config"><div class="setup-heading"><div><span class="setup-number">03</span><h2>Le plateau</h2></div></div><p class="setup-description">Survolez le plateau, puis cliquez pour choisir sa taille.</p>
+      <div id="board-preview" class="board-preview" role="group" aria-label="Choisir la taille du plateau, de 7 à 13 cases par côté" aria-describedby="board-size-description"></div>
+      <input type="hidden" name="size" value="7">
+      <p class="board-size-description" id="board-size-description" aria-live="polite"></p>
+      <div class="board-legend" aria-hidden="true"><span><i class="legend-selected"></i> Sélection</span><span><i class="legend-hover"></i> Survol</span></div>
+    </section><button class="start-button" type="submit">Commencer la partie <span aria-hidden="true">→</span></button><p class="setup-footnote">En local · sur un même écran</p></div>
+  </form>
+</section><section id="game" hidden><div class="board-wrap"><div id="board" aria-label="Plateau de jeu"></div></div><aside id="game-panel" aria-live="polite">
+  <p class="eyebrow" id="panel-eyebrow">PARTIE LOCALE</p>
+  <h1 id="turn"></h1><p id="status"></p>
+  <div id="timer" class="timer" hidden aria-label="Temps restant"><span>Temps restant</span><strong id="timer-value"></strong></div>
+  <div id="controls"></div><div id="players"></div><p id="hint"></p>
+  <section id="results" hidden aria-labelledby="turn">
+    <p id="results-winner" class="results-winner"></p>
+    <ol id="results-scores" class="results-scores" aria-label="Classement final"></ol>
+    <p id="results-turns" class="results-turns"></p>
+  </section>
+  <div class="panel-actions"><button id="primary-action" type="button"></button><button id="home" class="secondary" type="button">Écran d’accueil</button></div>
+</aside></section></main><script src="game.js"></script><script src="ai.js"></script><script src="app.js"></script></body></html>
 
