@@ -216,8 +216,8 @@ label small{color:#8291a8;font-size:.75rem;font-weight:400}
 body{overflow-x:hidden}
 
 /* Destination qui casse un mur : case en pointillés avec étoile, mur visé en néon rouge au survol */
-#board .cell.can-break{border:2px dashed var(--active-color);box-shadow:none;background:color-mix(in srgb,var(--active-color) 8%,#172131)}
-#board .cell.can-break::before{content:'✦';font-size:clamp(.9rem,2.6vw,1.8rem);line-height:1;color:var(--active-color);opacity:.55;transition:opacity .15s,text-shadow .15s}
+#board .cell.can-break{border-color:transparent;outline:2px dashed var(--active-color);outline-offset:-1px;box-shadow:none;background:color-mix(in srgb,var(--active-color) 8%,#172131)}
+#board .cell.can-break::before{content:'✦';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;font-size:clamp(.9rem,2.6vw,1.8rem);line-height:1;color:var(--active-color);opacity:.55;transition:opacity .15s,text-shadow .15s}
 #board .cell.can-break:hover::before,#board .cell.can-break:focus-visible::before{opacity:1;text-shadow:0 0 12px var(--active-color)}
 .wall.target{--wall-color:#ff3b4f;background:#ff3b4f;box-shadow:0 0 8px #ff3b4f,0 0 18px #ff3b4f,0 0 34px #ff3b4faa;z-index:3}
 #board .cell:has(.wall.target){z-index:5}
