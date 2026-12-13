@@ -102,13 +102,13 @@ test('le temps illimité est choisi par défaut et la durée peut être réactiv
   assert.match(fs.readFileSync('index.html','utf8'),/name="unlimited" checked/);
 });
 
-test('les pions inactifs sont atténués pendant la partie, puis tous visibles à la fin',()=>{
+test('les pions des autres joueurs gardent leur couleur pleine',()=>{
   const {context,elements}=app();
   vm.runInContext(`state={size:7,players:[{name:'A',color:'red',jokers:0},{name:'B',color:'blue',jokers:0}],pieces:[{id:0,owner:0,type:'square',pos:0},{id:1,owner:1,type:'round',pos:48}],walls:new Set(),wallOwners:new Map(),active:0,phase:'move',turns:0};render();`,context);
   assert.doesNotMatch(elements['#board'].children[0].children[0].className,/inactive/);
-  assert.match(elements['#board'].children[48].children[0].className,/inactive/);
+  assert.doesNotMatch(elements['#board'].children[48].children[0].className,/inactive/);
   vm.runInContext("state.active=1;render()",context);
-  assert.match(elements['#board'].children[0].children[0].className,/inactive/);
+  assert.doesNotMatch(elements['#board'].children[0].children[0].className,/inactive/);
   assert.doesNotMatch(elements['#board'].children[48].children[0].className,/inactive/);
   vm.runInContext("state.phase='finished';render()",context);
   assert.doesNotMatch(elements['#board'].children[0].children[0].className,/inactive/);

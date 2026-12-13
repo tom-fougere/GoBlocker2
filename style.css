@@ -105,7 +105,7 @@ label small{color:#8291a8;font-size:.75rem;font-weight:400}
 .legend-selected{background:#42e7cf;box-shadow:0 0 5px #42e7cf}
 .legend-hover{background:#ff7777;box-shadow:0 0 5px #ff7777}
 #names.name-grid{margin-top:20px}
-.piece.inactive{opacity:.42;box-shadow:0 0 5px var(--color)}
+
 .unlimited-option{display:flex;align-items:center;gap:10px;align-self:end;min-height:44px}
 #setup .unlimited-option input{width:18px;height:18px;accent-color:#25cdb3}
 .timer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid #344b5c;border-radius:12px;background:#142332;color:#aab8ca;font-size:.85rem}
@@ -191,7 +191,7 @@ label small{color:#8291a8;font-size:.75rem;font-weight:400}
 #hint:empty{display:none}
 #hint{min-height:0;margin:14px 0 0;color:#9daac0}
 #game-panel #players{gap:4px;margin:24px 0}
-.player{opacity:.62;transition:opacity .3s,background-color .3s,border-color .3s}
+.player{transition:background-color .3s,border-color .3s}
 .player.active{opacity:1;background:color-mix(in srgb,var(--color) 10%,#131c29);border-color:color-mix(in srgb,var(--color) 55%,transparent)}
 .player .dot{flex:none;box-shadow:0 0 8px var(--color)}
 .panel-actions.quiet{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:32px;padding-top:16px;border-top:1px solid #1f2a3a}

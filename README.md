@@ -17,7 +17,7 @@ Ouvrir `index.html` dans un navigateur moderne. L'application fonctionne localem
 
 ## Jouer
 
-En placement libre, choisir une forme puis une case. Ensuite, à chaque tour, sélectionner un pion, cliquer sur une destination éclairée puis construire un mur sur l'un des emplacements en pointillés. Les pions des autres joueurs sont atténués ; les murs portent la couleur du joueur qui les a construits.
+En placement libre, choisir une forme puis une case. Ensuite, à chaque tour, sélectionner un pion, cliquer sur une destination éclairée puis construire un mur sur l'un des emplacements en pointillés. Tous les pions gardent leur couleur pleine ; les murs portent la couleur du joueur qui les a construits.
 
 Une destination marquée d'une étoile traverse un mur et consomme un joker. L'infobulle précise le mur qui sera détruit. Le clic effectue directement ce déplacement, puis le joueur doit construire un nouveau mur. Si un trajet sans destruction mène à cette case, notamment pour un pion rond qui peut y parvenir par deux trajets en L, il est choisi en priorité : la case n'a pas d'étoile et aucun joker n'est consommé. Si plusieurs trajets nécessitent chacun de casser un mur, l'application en choisit un et l'infobulle indique le mur correspondant.
 

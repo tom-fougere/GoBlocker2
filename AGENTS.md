@@ -17,7 +17,7 @@ La P1 comprend le chronomètre configurable, illimité par défaut, et les score
 
 ## Design
 
-Nom affiché : **Go Blocker II**. Interface sombre et épurée, plateau contemporain aux cases arrondies, couleurs de joueurs distinctes, murs visibles, panneau latéral minimal. L'accueil utilise une grille interactive pour la taille et des cartes d'ajout de joueurs. Proposer des indications claires des coups et murs possibles ; atténuer les pions des autres joueurs. Afficher les scores en direct et les résultats dans le panneau latéral ; colorer les territoires en fin de partie. L'historique et l'annulation ne sont pas inclus.
+Nom affiché : **Go Blocker II**. Interface sombre et épurée, plateau contemporain aux cases arrondies, couleurs de joueurs distinctes, murs visibles, panneau latéral minimal. L'accueil utilise une grille interactive pour la taille et des cartes d'ajout de joueurs. Proposer des indications claires des coups et murs possibles  ; indiquer le joueur actif par le néon du plateau, sans atténuer les pions des autres joueurs. Afficher les scores en direct et les résultats dans le panneau latéral ; colorer les territoires en fin de partie. L'historique et l'annulation ne sont pas inclus.
 
 ## Qualité
 
