@@ -8,7 +8,7 @@ Ouvrir `index.html` dans un navigateur moderne. L'application fonctionne localem
 
 ## Configurer une partie
 
-- Les deux premiers joueurs sont toujours présents. Utiliser les cartes « + » pour ajouter les joueurs 3 et 4 ; leurs noms sont modifiables et la croix sur leur carte permet de les supprimer. Un champ supplémentaire vide n'ajoute pas de joueur.
+- Les deux premiers joueurs sont toujours présents. Utiliser les cartes « + » pour ajouter les joueurs 3 et 4 ; leurs noms sont modifiables et la croix sur leur carte permet de les supprimer. Un champ supplémentaire vide n'ajoute pas de joueur. Chaque carte porte un halo diffus à la couleur du joueur, et le type sélectionné (Humain, IA, IA +) prend aussi cette couleur.
 - Le joueur 1 est humain. Les joueurs 2 à 4 peuvent être confiés à l'ordinateur : « IA » joue le meilleur tour immédiat, « IA + » anticipe en plus la réponse du joueur suivant. L'ordinateur place aussi ses pions lui-même en placement libre.
 - Sur la grille de configuration, survoler une case pour prévisualiser une taille, puis cliquer pour la choisir. La sélection est en turquoise vif, le survol en turquoise sombre ; les cases à la fois sélectionnées et survolées s'éclaircissent. La taille va de 7 × 7 à 13 × 13 ; elle vaut 7 × 7 par défaut. Sur écran tactile, toucher la grille. Les boutons numérotés permettent aussi de choisir au clavier.
 - Chaque joueur possède par défaut un pion carré, un pion rond et un joker. On peut choisir de 0 à 4 pions de chaque forme (au moins un pion au total : une partie peut donc se jouer uniquement avec des ronds ou uniquement avec des carrés) et de 0 à 5 jokers par joueur ; zéro désactive la destruction.
