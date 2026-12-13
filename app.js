@@ -19,7 +19,7 @@ let moves = [];             // trajets possibles du pion sélectionné
 let pending = null;         // déplacement effectué, en attente de la pose du mur
 let placementType = 'square';
 let resultShown = false;    // la victoire de la partie terminée a déjà été comptée
-let wins = new Map();       // victoires de la session, par couleur de joueur
+const wins = new Map();      // victoires de la session, par couleur de joueur
 let clockId = null, deadline = null;
 let aiTimer = null, aiPlan = null;
 
