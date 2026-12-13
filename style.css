@@ -221,3 +221,4 @@ body{overflow-x:hidden}
 #board .cell.can-break:hover::before,#board .cell.can-break:focus-visible::before{opacity:1;text-shadow:0 0 12px var(--active-color)}
 .wall.target{--wall-color:#ff3b4f;background:#ff3b4f;box-shadow:0 0 8px #ff3b4f,0 0 18px #ff3b4f,0 0 34px #ff3b4faa;z-index:3}
 #board .cell:has(.wall.target){z-index:5}
+.board-preview button.preview-cell.preview-active.preview-hover{color:#04302a}
