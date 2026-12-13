@@ -161,11 +161,13 @@ label small{color:#8291a8;font-size:.75rem;font-weight:400}
 .wall-choice.top,.wall-choice.bottom{height:36%;width:60%;left:20%}
 .wall-choice.top{top:-18%;bottom:auto}
 .wall-choice.bottom{bottom:-18%;top:auto}
-.wall-choice{border-radius:10px;background:color-mix(in srgb,var(--active-color) 10%,transparent);transition:background-color .15s}
+.wall-choice{border-radius:10px;background:transparent}
 .wall-choice.right::before,.wall-choice.left::before{border-left-width:5px}
 .wall-choice.top::before,.wall-choice.bottom::before{border-top-width:5px}
-.wall-choice:hover,.wall-choice:focus-visible{filter:none;background:color-mix(in srgb,var(--active-color) 22%,transparent)}
-.wall-choice:hover::before,.wall-choice:focus-visible::before{border-style:solid;filter:drop-shadow(0 0 6px var(--active-color))}
+.wall-choice:hover,.wall-choice:focus-visible{filter:none;background:transparent}
+.wall-choice:hover::before,.wall-choice:focus-visible::before{filter:drop-shadow(0 0 6px var(--active-color))}
+.wall-choice.right:hover::before,.wall-choice.left:hover::before,.wall-choice.right:focus-visible::before,.wall-choice.left:focus-visible::before{border-left-style:solid}
+.wall-choice.top:hover::before,.wall-choice.bottom:hover::before,.wall-choice.top:focus-visible::before,.wall-choice.bottom:focus-visible::before{border-top-style:solid}
 .wall-choice:focus-visible{outline:2px solid #fff;outline-offset:0}
 
 /* Placement : aperçu translucide de la forme et choix de forme lisible */
