@@ -14,6 +14,8 @@ function makeElement(){
   element.getBoundingClientRect=()=>({left:0,top:0,width:130,height:130});
   return element;
 }
+// Scripts chargés par index.html, dans le même ordre que le navigateur.
+const scripts=[...fs.readFileSync('index.html','utf8').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]);
 function app(){
   const elements=Object.fromEntries(['settings','names','setup','game','board','board-preview','board-size-description','add-player2','add-player3','remove-player2','remove-player3','optional-player2','optional-player3','turn','status','controls','hint','players','results','results-winner','results-scores','results-turns','panel-eyebrow','home','primary-action','timer','timer-value','board-wrap'].map(x=>['#'+x,makeElement()]));
   elements['#settings'].elements=Object.fromEntries(['size','square','round','jokers','placement','order','duration','unlimited','name0','name1','name2','name3','type1','type2','type3'].map(x=>[x,makeElement()]));
@@ -24,7 +26,7 @@ function app(){
   for(const name of ['name0','name1','name2','name3'])elements['#settings'].elements[name].value='';
   const document={querySelector:s=>elements[s],querySelectorAll:()=>[],createElement:()=>makeElement()};
   const context=vm.createContext({document,confirm:()=>true,setInterval:()=>1,clearInterval:()=>{},setTimeout:()=>1,clearTimeout:()=>{}});
-  vm.runInContext(fs.readFileSync('game.js','utf8')+'\n'+fs.readFileSync('ai.js','utf8')+'\n'+fs.readFileSync('app.js','utf8'),context);
+  vm.runInContext(scripts.map(file=>fs.readFileSync(file,'utf8')).join('\n'),context);
   return {context,elements};
 }
 test('le choix IA propose deux niveaux pour les joueurs 2 à 4',()=>{
@@ -381,4 +383,22 @@ test('cliquer en dehors du plateau désélectionne le pion pris',()=>{
   assert.equal(vm.runInContext('deselectOutsideBoard',context)(outside),false);
   assert.equal(vm.runInContext('state.phase',context),'wall');
   assert.equal(vm.runInContext('pending.to',context),25);
+});
+
+test('nouvelle partie : séquence de placement alternée et tirage aléatoire de tous les pions',()=>{
+  const {context}=app();
+  const players=[{name:'A',color:'red'},{name:'B',color:'blue'},{name:'C',color:'green'}];
+  const settings={size:7,square:2,round:1,jokers:2,duration:0,players};
+  const createGame=options=>vm.runInContext('createGame',context)(options);
+  const plain=value=>JSON.parse(JSON.stringify(value));
+  const free=createGame({...settings,placement:'free'});
+  assert.equal(free.phase,'placement');
+  assert.deepEqual(plain(free.sequence),[0,1,2,2,1,0,0,1,2]);
+  assert.deepEqual(plain(free.players.map(p=>[p.jokers,p.remaining.square,p.remaining.round])),[[2,2,1],[2,2,1],[2,2,1]]);
+  assert.notEqual(free.players[0].remaining,free.players[1].remaining);
+  const random=createGame({...settings,placement:'random'});
+  assert.equal(random.phase,'move');
+  assert.equal(random.pieces.length,9);
+  assert.equal(new Set(random.pieces.map(p=>p.pos)).size,9);
+  assert.deepEqual(plain(random.pieces.filter(p=>p.owner===1).map(p=>p.type)),['square','square','round']);
 });
