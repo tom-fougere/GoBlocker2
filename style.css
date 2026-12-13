@@ -148,7 +148,7 @@ label small{color:#8291a8;font-size:.75rem;font-weight:400}
 /* ---- Améliorations UX : néon du joueur actif, murs, panneau épuré, mobile, placement ---- */
 #game{--active-color:#27e1c4}
 .board-wrap{position:relative;padding:clamp(8px,1.4vw,16px);border-radius:clamp(16px,2vw,26px);background:color-mix(in srgb,var(--active-color) 7%,#0b111d);transition:background-color .5s}
-.board-wrap::before{content:'';position:absolute;inset:0;border-radius:inherit;border:2px solid var(--active-color);box-shadow:0 0 14px color-mix(in srgb,var(--active-color) 70%,transparent),0 0 60px color-mix(in srgb,var(--active-color) 28%,transparent),inset 0 0 36px color-mix(in srgb,var(--active-color) 18%,transparent);pointer-events:none;transition:border-color .5s,box-shadow .5s}
+.board-wrap::before{content:'';position:absolute;inset:0;border-radius:inherit;border:1px solid color-mix(in srgb,var(--active-color) 55%,transparent);box-shadow:0 0 30px 4px color-mix(in srgb,var(--active-color) 38%,transparent),0 0 110px 30px color-mix(in srgb,var(--active-color) 24%,transparent),0 0 240px 80px color-mix(in srgb,var(--active-color) 12%,transparent),inset 0 0 70px color-mix(in srgb,var(--active-color) 16%,transparent);pointer-events:none;transition:border-color .5s,box-shadow .5s}
 .board-wrap.ignite::before{animation:neon-on .9s ease-out}
 @keyframes neon-on{0%{opacity:.05}8%{opacity:1}14%{opacity:.25}22%{opacity:.9}28%{opacity:.4}40%,100%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.board-wrap.ignite::before{animation:none}.board-wrap,.board-wrap::before{transition:none}}
@@ -211,3 +211,4 @@ label small{color:#8291a8;font-size:.75rem;font-weight:400}
 }
 @media(min-width:801px){.board-wrap{max-width:min(800px,calc(100vh - 175px));justify-self:center}}
 #board .cell:has(.wall-choice){z-index:4}
+body{overflow-x:hidden}
