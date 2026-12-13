@@ -74,10 +74,14 @@ function drawWallLight(s,board){
     const side=s.wallSides?.get(e);const dir=vertical?(side===a?'left':side===b?'right':(c+1)<=n-(c+1)?'left':'right'):(side===a?'up':side===b?'down':(r+1)<=n-(r+1)?'up':'down');
     const wx=vertical?(A.offsetLeft+A.offsetWidth+B.offsetLeft)/2:A.offsetLeft,wy=vertical?A.offsetTop:(A.offsetTop+A.offsetHeight+B.offsetTop)/2,len=vertical?A.offsetHeight:A.offsetWidth;
     const d={left:wx,right:W-wx,up:wy,down:H-wy}[dir];
+    // Le faisceau s'arrête au premier mur posé en travers de son chemin.
+    const step={left:-1,right:1,up:-n,down:n}[dir];let cell=dir==='left'||dir==='up'?a:b,stop=null;
+    while(true){const next=cell+step,inside=vertical?next>=r*n&&next<r*n+n:next>=0&&next<n*n;if(!inside)break;if(s.walls.has(edge(cell,next))){stop=cell;break;}cell=next;}
+    const reach=stop===null?d:{left:wx-cells[stop].offsetLeft,right:cells[stop].offsetLeft+cells[stop].offsetWidth-wx,up:wy-cells[stop].offsetTop,down:cells[stop].offsetTop+cells[stop].offsetHeight-wy}[dir];
     if(!masks.has(color))masks.set(color,layer());const x=masks.get(color)[1];
     const g=vertical?x.createLinearGradient(wx,0,dir==='left'?wx-d:wx+d,0):x.createLinearGradient(0,wy,0,dir==='up'?wy-d:wy+d);
     g.addColorStop(0,'#fff');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;
-    if(vertical)x.fillRect(dir==='left'?wx-d:wx,wy,d,len);else x.fillRect(wx,dir==='up'?wy-d:wy,len,d);
+    if(vertical)x.fillRect(dir==='left'?wx-reach:wx,wy,reach,len);else x.fillRect(wx,dir==='up'?wy-reach:wy,len,reach);
   }
   canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);const out=canvas.getContext('2d');
   for(const [color,[mask]] of masks){
