@@ -27,12 +27,14 @@ function app(){
   vm.runInContext(fs.readFileSync('game.js','utf8')+'\n'+fs.readFileSync('ai.js','utf8')+'\n'+fs.readFileSync('app.js','utf8'),context);
   return {context,elements};
 }
-test('le choix IA est désactivé et affiche son état au survol',()=>{
+test('le choix IA propose deux niveaux pour les joueurs 2 à 4',()=>{
   const html=fs.readFileSync('index.html','utf8');
   for(const i of [1,2,3]){
-    assert.match(html,new RegExp(`name="type${i}" value="ai" disabled`));
+    assert.match(html,new RegExp(`name="type${i}" value="ai-normal"`));
+    assert.match(html,new RegExp(`name="type${i}" value="ai-hard"`));
   }
-  assert.equal((html.match(/title="IA non implémentée pour le moment"/g)||[]).length,3);
+  assert.doesNotMatch(html,/disabled aria-label="IA/);
+  assert.doesNotMatch(html,/name="type0"/);
 });
 test('plateau interactif : aperçu au survol et sélection au clic ou au clavier',()=>{
   const {context,elements}=app();
@@ -229,7 +231,7 @@ test('choix de l’ordinateur conservé et action en attente annulée au retour 
   context.setTimeout=callback=>{queued=callback;return 7;};
   const form=elements['#settings'];
   Object.assign(form.elements,{square:{value:'1'},round:{value:'1'},jokers:{value:'1'},placement:{value:'random'},name0:{value:'A'},name1:{value:'B'}});
-  form.elements.type1.value='ai';
+  form.elements.type1.value='ai-normal';
   form.onsubmit({preventDefault(){}});
   assert.equal(vm.runInContext('state.players[1].isAI',context),true);
   vm.runInContext('state.active=1;render()',context);
@@ -242,7 +244,7 @@ test('choix de l’ordinateur conservé et action en attente annulée au retour 
 
 test('supprimer un joueur facultatif le retire de la partie et réinitialise son type',()=>{
   const {context,elements}=app();const form=elements['#settings'];
-  elements['#add-player2'].onclick();form.elements.name2.value='Camille';form.elements.type2.value='ai';
+  elements['#add-player2'].onclick();form.elements.name2.value='Camille';form.elements.type2.value='ai-normal';
   elements['#remove-player2'].onclick();
   assert.equal(elements['#optional-player2'].hidden,true);
   assert.equal(elements['#add-player2'].hidden,false);
@@ -258,14 +260,16 @@ test('le choix humain ou IA reste associé à chaque joueur après une revanche'
   const {context,elements}=app();
   const form=elements['#settings'];
   Object.assign(form.elements,{square:{value:'1'},round:{value:'1'},jokers:{value:'1'},placement:{value:'random'},name0:{value:'A'},name1:{value:'B'},name2:{value:'C'}});
-  form.elements.type1.value='ai';form.elements.type2.value='human';
+  form.elements.type1.value='ai-hard';form.elements.type2.value='human';
   form.requestSubmit=()=>form.onsubmit({preventDefault(){}});
   form.requestSubmit();
   assert.equal(vm.runInContext('state.players[1].isAI',context),true);
   assert.equal(vm.runInContext('state.players[2].isAI',context),false);
+  assert.equal(vm.runInContext('state.players[1].aiLevel',context),'hard');
   vm.runInContext("state.phase='finished'",context);
   elements['#primary-action'].onclick();
   assert.equal(vm.runInContext('state.players[1].isAI',context),true);
+  assert.equal(vm.runInContext('state.players[1].aiLevel',context),'hard');
   assert.equal(vm.runInContext('state.players[2].isAI',context),false);
 });
 
