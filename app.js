@@ -60,8 +60,8 @@ function render(){const s=state,p=s.players[s.active], board=$('#board');const h
   scheduleAI();
 
 }
-// Intensité du faisceau : 0.32 = maquette de référence ; atténuation de 70 % pour toutes les couleurs (à ajuster après essais).
-const WALL_LIGHT_ATTENUATION={default:.7,'#ff817c':.5}, wallLightAlpha=color=>.32*(1-(WALL_LIGHT_ATTENUATION[color]??WALL_LIGHT_ATTENUATION.default));
+// Intensité du faisceau : 0.32 = maquette de référence ; atténuation de 60 % pour toutes les couleurs (à ajuster après essais).
+const WALL_LIGHT_ATTENUATION={default:.6}, wallLightAlpha=color=>.32*(1-(WALL_LIGHT_ATTENUATION[color]??WALL_LIGHT_ATTENUATION.default));
 // Faisceau lumineux diffus projeté par chaque mur, du côté où se trouvait le pion lors de la pose, jusqu'au bord ; éteint là où deux couleurs se croisent.
 function drawWallLight(s,board){
   if(s.phase==='finished'||!s.wallOwners||!s.wallOwners.size||!board.offsetWidth)return;
