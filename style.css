@@ -124,16 +124,13 @@ label small{color:#8291a8;font-size:.75rem;font-weight:400}
 .player-slot .player-card{height:100%}
 .add-player{justify-content:center;min-height:145px;border-radius:12px}
 .player-type,.player-type-row{min-width:0;height:40px;margin:0;padding:3px;border:1px solid #344256;border-radius:9px;background:#101b29}
-.player-type{display:grid;grid-template-columns:1fr 1fr;gap:3px}
+.player-type{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:3px}
 .player-type legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #names .type-option{position:relative;display:block;min-width:0;cursor:pointer}
 #setup .type-option input{position:absolute;width:1px;height:1px;padding:0;opacity:0}
 .type-option span{display:grid;place-items:center;width:100%;height:100%;border-radius:6px;color:#aab8ca;font-size:.8rem;font-weight:600}
 .type-option input:checked+span{background:#265950;color:#a9fff0}
 .type-option input:focus-visible+span{outline:2px solid #fff;outline-offset:1px}
-#names .type-option-unavailable{cursor:not-allowed}
-.type-option-unavailable span{color:#718096;opacity:.6}
-.type-option-unavailable input{pointer-events:none}
 .player-type-row{display:flex;align-items:center;justify-content:space-between;padding:3px 4px 3px 10px;color:#aab8ca;font-size:.8rem}
 .player-human-badge{display:grid;place-items:center;min-width:50%;height:100%;border-radius:6px;background:#20384a;color:#d7e5ef;font-weight:600}
 .optional-player.player-card{position:relative}
