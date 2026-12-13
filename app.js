@@ -61,8 +61,8 @@ function render(){const s=state,p=s.players[s.active], board=$('#board');const h
 
 }
 // Intensité du faisceau : 0.32 = maquette de référence ; atténuation de 70 % pour toutes les couleurs (à ajuster après essais).
-const WALL_LIGHT_ATTENUATION=.7, wallLightAlpha=.32*(1-WALL_LIGHT_ATTENUATION);
-// Faisceau lumineux diffus projeté par chaque mur vers le bord le plus proche ; éteint là où deux couleurs se croisent.
+const WALL_LIGHT_ATTENUATION={default:.7,'#ff817c':.5}, wallLightAlpha=color=>.32*(1-(WALL_LIGHT_ATTENUATION[color]??WALL_LIGHT_ATTENUATION.default));
+// Faisceau lumineux diffus projeté par chaque mur, du côté où se trouvait le pion lors de la pose, jusqu'au bord ; éteint là où deux couleurs se croisent.
 function drawWallLight(s,board){
   if(s.phase==='finished'||!s.wallOwners||!s.wallOwners.size||!board.offsetWidth)return;
   const canvas=document.createElement('canvas');if(!canvas.getContext)return;
@@ -71,7 +71,7 @@ function drawWallLight(s,board){
   const masks=new Map();
   for(const [e,color] of s.wallOwners){
     const [a,b]=e.split(':').map(Number),vertical=b===a+1,r=Math.floor(a/n),c=a%n,A=cells[a],B=cells[b];
-    const dir=vertical?((c+1)<=n-(c+1)?'left':'right'):((r+1)<=n-(r+1)?'up':'down');
+    const side=s.wallSides?.get(e);const dir=vertical?(side===a?'left':side===b?'right':(c+1)<=n-(c+1)?'left':'right'):(side===a?'up':side===b?'down':(r+1)<=n-(r+1)?'up':'down');
     const wx=vertical?(A.offsetLeft+A.offsetWidth+B.offsetLeft)/2:A.offsetLeft,wy=vertical?A.offsetTop:(A.offsetTop+A.offsetHeight+B.offsetTop)/2,len=vertical?A.offsetHeight:A.offsetWidth;
     const d={left:wx,right:W-wx,up:wy,down:H-wy}[dir];
     if(!masks.has(color))masks.set(color,layer());const x=masks.get(color)[1];
@@ -83,7 +83,7 @@ function drawWallLight(s,board){
   for(const [color,[mask]] of masks){
     const [t,tx]=layer();tx.setTransform(1,0,0,1,0,0);tx.drawImage(mask,0,0);
     tx.globalCompositeOperation='destination-out';for(const [other,[m]] of masks)if(other!==color)tx.drawImage(m,0,0);
-    tx.globalCompositeOperation='source-in';tx.globalAlpha=wallLightAlpha;tx.fillStyle=color;tx.fillRect(0,0,t.width,t.height);
+    tx.globalCompositeOperation='source-in';tx.globalAlpha=wallLightAlpha(color);tx.fillStyle=color;tx.fillRect(0,0,t.width,t.height);
     out.drawImage(t,0,0);
   }
   canvas.className='wall-light';canvas.setAttribute('aria-hidden','true');canvas.style.filter=`blur(${Math.round(cells[0].offsetWidth*.25)}px)`;board.append(canvas);
@@ -94,7 +94,7 @@ function lightNeon(s){const game=$('#game'),wrap=$('#board-wrap');const color=s.
 $('#board').onkeydown=e=>{if(!state||e.target?.classList?.contains('wall-choice'))return;const n=state.size,steps={ArrowLeft:-1,ArrowRight:1,ArrowUp:-n,ArrowDown:n};if(!(e.key in steps))return;const next=focusIndex+steps[e.key];if(next<0||next>=n*n||(Math.abs(steps[e.key])===1&&Math.floor(next/n)!==Math.floor(focusIndex/n)))return;e.preventDefault();const cells=$('#board').children;cells[focusIndex].tabIndex=-1;focusIndex=next;cells[next].tabIndex=0;cells[next].focus();};
 function chooseDestinationMove(available,to){const choices=available.filter(m=>m.to===to);return choices.find(m=>!m.broken)||choices[0];}
 function clickCell(i){if(checkExpiry())return;const s=state;if(s.phase==='placement'){if(s.pieces.some(p=>p.pos===i)||!s.players[s.active].remaining[placementType])return;s.pieces.push({id:s.pieces.length,owner:s.active,type:placementType,pos:i});s.players[s.active].remaining[placementType]--;s.sequence.shift();if(s.sequence.length)s.active=s.sequence[0];else{s.active=0;s.phase='move';if(!hasMove(s,0))finishOrAdvance(s);startClock();}if(!s.players[s.active].remaining[placementType])placementType=placementType==='square'?'round':'square';render();return;}if(s.phase!=='move')return;const piece=s.pieces.find(p=>p.pos===i&&p.owner===s.active);if(piece){selected=piece;moves=legalMoves(s,piece);render();return;}const move=chooseDestinationMove(moves,i);if(move)applyMove(move);}
-function applyMove(move){const s=state;if(move.broken){s.walls.delete(move.broken);s.wallOwners.delete(move.broken);s.players[s.active].jokers--;}s.pieces.find(p=>p.id===move.piece).pos=move.to;pending=move;selected=null;moves=[];s.phase='wall';render();}
+function applyMove(move){const s=state;if(move.broken){s.walls.delete(move.broken);s.wallOwners.delete(move.broken);s.wallSides?.delete(move.broken);s.players[s.active].jokers--;}s.pieces.find(p=>p.id===move.piece).pos=move.to;pending=move;selected=null;moves=[];s.phase='wall';render();}
 function showResults(s,stats){
   const ranking=[...stats].sort((a,b)=>b.score-a.score||b.largest-a.largest);
   const winners=ranking.filter(x=>x.score===ranking[0].score&&x.largest===ranking[0].largest);
@@ -123,7 +123,7 @@ $('#primary-action').onclick=()=>{
 function stopClock(){if(clockId!==null){clearInterval(clockId);clockId=null;}deadline=null;}
 function startClock(){stopClock();if(!state||state.phase!=='move'||!state.duration)return;deadline=Date.now()+state.duration*1000;clockId=setInterval(()=>{if(!checkExpiry())updateClockDisplay();},250);}
 function updateClockDisplay(){const visible=!!state&&state.phase!=='placement'&&state.phase!=='finished';$('#timer').hidden=!visible||!state.duration;if(!visible)return;const remaining=deadline===null?null:Math.max(0,Math.ceil((deadline-Date.now())/1000));$('#timer-value').textContent=remaining===null?'Illimité':`${Math.floor(remaining/60)}:${String(remaining%60).padStart(2,'0')}`;$('#timer').className='timer'+(remaining!==null&&remaining<=10?' urgent':'');}
-function placeWall(pos,n){const s=state,player=s.players[s.active];s.walls.add(edge(pos,n));s.wallOwners.set(edge(pos,n),player.color);s.turns++;pending=null;finishOrAdvance(s);startClock();render();}
+function placeWall(pos,n){const s=state,player=s.players[s.active];s.walls.add(edge(pos,n));s.wallOwners.set(edge(pos,n),player.color);(s.wallSides||(s.wallSides=new Map())).set(edge(pos,n),pos);s.turns++;pending=null;finishOrAdvance(s);startClock();render();}
 function checkExpiry(){if(deadline===null||Date.now()<deadline||!state||!['move','wall'].includes(state.phase))return false;stopClock();const s=state;if(s.phase==='wall'){const pos=pending.to;const choices=neighbours(s,pos).filter(n=>!s.walls.has(edge(pos,n)));if(choices.length){placeWall(pos,choices[Math.floor(Math.random()*choices.length)]);return true;}}selected=null;moves=[];finishOrAdvance(s);startClock();render();return true;}
 
 function isAiTurn(){return !!state&&state.phase!=='finished'&&!!state.players[state.active].isAI;}
