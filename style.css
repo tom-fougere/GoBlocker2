@@ -220,3 +220,6 @@ body{overflow-x:hidden}
 #board .cell:has(.wall.target){z-index:5}
 .board-preview button.preview-cell.preview-active.preview-hover{color:#04302a}
 #board .wall-light{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;mix-blend-mode:screen}
+/* Cartes joueurs de l'accueil : halo d'angle et type sélectionné à la couleur du joueur. */
+#names .player-card{border-color:color-mix(in srgb,var(--color) 35%,#344256);background:radial-gradient(120% 90% at 0% 0%,color-mix(in srgb,var(--color) 22%,transparent),transparent 70%),#0d1522}
+#names .player-card .type-option input:checked+span,#names .player-card .player-human-badge{background:color-mix(in srgb,var(--color) 35%,#152030);color:#fff}
