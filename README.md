@@ -10,7 +10,7 @@ Ouvrir `index.html` dans un navigateur moderne. L'application fonctionne localem
 
 - Les deux premiers joueurs sont toujours présents. Utiliser les cartes « + » pour ajouter les joueurs 3 et 4 ; leurs noms sont modifiables et la croix sur leur carte permet de les supprimer. Un champ supplémentaire vide n'ajoute pas de joueur.
 - Tous les joueurs sont humains. L'option IA est désactivée sur l'écran d'accueil.
-- Sur la grille de configuration, survoler une case pour prévisualiser une taille, puis cliquer pour la choisir. La sélection turquoise et le survol rouge sont distincts. La taille va de 7 × 7 à 13 × 13 ; elle vaut 7 × 7 par défaut. Sur écran tactile, toucher la grille. Les boutons numérotés permettent aussi de choisir au clavier.
+- Sur la grille de configuration, survoler une case pour prévisualiser une taille, puis cliquer pour la choisir. La sélection est en turquoise vif, le survol en turquoise sombre ; les cases à la fois sélectionnées et survolées s'éclaircissent. La taille va de 7 × 7 à 13 × 13 ; elle vaut 7 × 7 par défaut. Sur écran tactile, toucher la grille. Les boutons numérotés permettent aussi de choisir au clavier.
 - Chaque joueur possède par défaut un pion carré, un pion rond et un joker. On peut choisir de 1 à 4 pions de chaque forme et de 0 à 5 jokers par joueur ; zéro désactive la destruction.
 - Le placement initial peut être libre ou aléatoire. En placement libre, l'ordre s'inverse après chaque cycle. Les tours suivent l'ordre des joueurs affichés à l'accueil.
 - Le temps par tour est illimité par défaut. Décocher « Temps illimité » pour activer le chronomètre : la durée proposée est alors de 90 secondes et peut être réglée de 30 à 180 secondes. Le placement initial n'est pas chronométré.

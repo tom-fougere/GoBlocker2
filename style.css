@@ -97,13 +97,13 @@ label small{color:#8291a8;font-size:.75rem;font-weight:400}
 
 .board-preview{grid-template-rows:repeat(13,minmax(0,1fr))}
 .board-preview .preview-cell{width:100%;height:100%;aspect-ratio:1}
-.board-preview .preview-cell.preview-hover{border-color:#ff7777;background:#a44248;box-shadow:0 0 7px #ff626278}
-.board-preview .preview-cell.preview-active.preview-hover{border-color:#ff7777;background:#1f8275;box-shadow:inset 0 0 0 1px #ff7777,0 0 5px #ff626288}
+.board-preview .preview-cell.preview-hover{border-color:#2fa597;background:#164a48;box-shadow:none}
+.board-preview .preview-cell.preview-active.preview-hover{border-color:#a8fff1;background:#3fd6c0;box-shadow:0 0 10px #42e7cfcc}
 .board-legend{display:flex;justify-content:center;gap:18px;margin-top:8px;font-size:.72rem;color:#aab8ca}
 .board-legend span{display:flex;align-items:center;gap:6px}
 .board-legend i{width:9px;height:9px;border-radius:3px}
 .legend-selected{background:#42e7cf;box-shadow:0 0 5px #42e7cf}
-.legend-hover{background:#ff7777;box-shadow:0 0 5px #ff7777}
+.legend-hover{background:#164a48;box-shadow:inset 0 0 0 1px #2fa597}
 #names.name-grid{margin-top:20px}
 
 .unlimited-option{display:flex;align-items:center;gap:10px;align-self:end;min-height:44px}
