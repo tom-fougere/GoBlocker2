@@ -222,3 +222,4 @@ body{overflow-x:hidden}
 .wall.target{--wall-color:#ff3b4f;background:#ff3b4f;box-shadow:0 0 8px #ff3b4f,0 0 18px #ff3b4f,0 0 34px #ff3b4faa;z-index:3}
 #board .cell:has(.wall.target){z-index:5}
 .board-preview button.preview-cell.preview-active.preview-hover{color:#04302a}
+#board .wall-light{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;mix-blend-mode:screen}

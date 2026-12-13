@@ -55,10 +55,39 @@ function render(){const s=state,p=s.players[s.active], board=$('#board');const h
   }
   $('#primary-action').textContent=stats?'Rejouer':'Clore la partie';$('#primary-action').className=stats?'':'secondary';$('.panel-actions')&&($('.panel-actions').className='panel-actions'+(stats?'':' quiet'));
   if(isAiTurn())$('#hint').textContent='L’ordinateur réfléchit…';
+  drawWallLight(s,board);
   if(hadFocus){const target=s.phase==='wall'?board.children[pending.to].querySelector?.('.wall-choice'):board.children[focusIndex];target?.focus?.();}
   scheduleAI();
 
 }
+const wallLightStrength={'#27e1c4':.064,'#ff817c':.128,'#b78aff':.128,'#f8c962':.096};
+// Faisceau lumineux diffus projeté par chaque mur vers le bord le plus proche ; éteint là où deux couleurs se croisent.
+function drawWallLight(s,board){
+  if(s.phase==='finished'||!s.wallOwners||!s.wallOwners.size||!board.offsetWidth)return;
+  const canvas=document.createElement('canvas');if(!canvas.getContext)return;
+  const n=s.size,W=board.offsetWidth,H=board.offsetHeight,dpr=Math.min(2,globalThis.devicePixelRatio||1),cells=board.children;
+  const layer=()=>{const c=document.createElement('canvas');c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);const x=c.getContext('2d');x.scale(dpr,dpr);return [c,x];};
+  const masks=new Map();
+  for(const [e,color] of s.wallOwners){
+    const [a,b]=e.split(':').map(Number),vertical=b===a+1,r=Math.floor(a/n),c=a%n,A=cells[a],B=cells[b];
+    const dir=vertical?((c+1)<=n-(c+1)?'left':'right'):((r+1)<=n-(r+1)?'up':'down');
+    const wx=vertical?(A.offsetLeft+A.offsetWidth+B.offsetLeft)/2:A.offsetLeft,wy=vertical?A.offsetTop:(A.offsetTop+A.offsetHeight+B.offsetTop)/2,len=vertical?A.offsetHeight:A.offsetWidth;
+    const d={left:wx,right:W-wx,up:wy,down:H-wy}[dir];
+    if(!masks.has(color))masks.set(color,layer());const x=masks.get(color)[1];
+    const g=vertical?x.createLinearGradient(wx,0,dir==='left'?wx-d:wx+d,0):x.createLinearGradient(0,wy,0,dir==='up'?wy-d:wy+d);
+    g.addColorStop(0,'#fff');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;
+    if(vertical)x.fillRect(dir==='left'?wx-d:wx,wy,d,len);else x.fillRect(wx,dir==='up'?wy-d:wy,len,d);
+  }
+  canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);const out=canvas.getContext('2d');
+  for(const [color,[mask]] of masks){
+    const [t,tx]=layer();tx.setTransform(1,0,0,1,0,0);tx.drawImage(mask,0,0);
+    tx.globalCompositeOperation='destination-out';for(const [other,[m]] of masks)if(other!==color)tx.drawImage(m,0,0);
+    tx.globalCompositeOperation='source-in';tx.globalAlpha=wallLightStrength[color]??.1;tx.fillStyle=color;tx.fillRect(0,0,t.width,t.height);
+    out.drawImage(t,0,0);
+  }
+  canvas.className='wall-light';canvas.setAttribute('aria-hidden','true');canvas.style.filter=`blur(${Math.round(cells[0].offsetWidth*.25)}px)`;board.append(canvas);
+}
+if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('resize',()=>{if(state&&!$('#game').hidden)render();});
 const wallSides={top:'en haut',bottom:'en bas',left:'à gauche',right:'à droite'};
 function lightNeon(s){const game=$('#game'),wrap=$('#board-wrap');const color=s.phase==='finished'?'#d8fff7':s.players[s.active].color;game.style.setProperty('--active-color',color);const key=s.phase==='finished'?'end':s.active;if(key===litTurn||!wrap)return;litTurn=key;wrap.classList.remove('ignite');void wrap.offsetWidth;wrap.classList.add('ignite');}
 $('#board').onkeydown=e=>{if(!state||e.target?.classList?.contains('wall-choice'))return;const n=state.size,steps={ArrowLeft:-1,ArrowRight:1,ArrowUp:-n,ArrowDown:n};if(!(e.key in steps))return;const next=focusIndex+steps[e.key];if(next<0||next>=n*n||(Math.abs(steps[e.key])===1&&Math.floor(next/n)!==Math.floor(focusIndex/n)))return;e.preventDefault();const cells=$('#board').children;cells[focusIndex].tabIndex=-1;focusIndex=next;cells[next].tabIndex=0;cells[next].focus();};
