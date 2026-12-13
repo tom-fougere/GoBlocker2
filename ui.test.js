@@ -328,3 +328,33 @@ test('le faisceau d’un mur part du côté du pion qui l’a posé',()=>{
   vm.runInContext(`state={size:7,players:[{name:'A',color:'red',jokers:1},{name:'B',color:'blue',jokers:1}],pieces:[{id:0,owner:0,type:'square',pos:24},{id:1,owner:1,type:'round',pos:46}],walls:new Set(),wallOwners:new Map(),active:0,phase:'move',turns:0};applyMove(legalMoves(state,state.pieces[0]).find(m=>m.to===26));placeWall(26,27);`,context);
   assert.equal(vm.runInContext("state.wallSides.get(edge(26,27))",context),26);
 });
+
+test('une partie peut se jouer uniquement avec des pions ronds',()=>{
+  const {context,elements}=app();
+  const form=elements['#settings'];
+  Object.assign(form.elements,{square:{value:'0'},round:{value:'2'},jokers:{value:'0'},placement:{value:'free'},name0:{value:'A'},name1:{value:'B'}});
+  form.onsubmit({preventDefault(){}});
+  assert.equal(vm.runInContext('placementType',context),'round');
+  assert.deepEqual(elements['#controls'].children.filter(b=>b.className.includes('shape-choice')).map(b=>b.children[1].textContent),['Rond']);
+  for(const cell of [0,1,2,3])vm.runInContext(`clickCell(${cell})`,context);
+  assert.equal(vm.runInContext('state.phase',context),'move');
+  assert.equal(vm.runInContext('state.pieces.map(p=>p.type).join()',context),'round,round,round,round');
+});
+
+test('une partie peut se jouer uniquement avec des pions carrés en placement aléatoire',()=>{
+  const {context,elements}=app();
+  const form=elements['#settings'];
+  Object.assign(form.elements,{square:{value:'3'},round:{value:'0'},jokers:{value:'0'},placement:{value:'random'},name0:{value:'A'},name1:{value:'B'}});
+  form.onsubmit({preventDefault(){}});
+  assert.equal(vm.runInContext('state.pieces.length',context),6);
+  assert(vm.runInContext("state.pieces.every(p=>p.type==='square')",context));
+});
+
+test('les deux formes ne peuvent pas être à zéro en même temps',()=>{
+  const {elements}=app();
+  const form=elements['#settings'];
+  form.elements.square.value='0';form.elements.round.value='1';form.elements.square.onchange();
+  assert.equal(form.elements.round.value,'1');
+  form.elements.round.value='0';form.elements.round.onchange();
+  assert.equal(form.elements.square.value,'1');
+});

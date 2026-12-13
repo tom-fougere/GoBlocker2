@@ -112,15 +112,15 @@ Configuration de la version actuelle :
 | ----------------------- | ---------------------- | ----------------- |
 | Nombre de joueurs       | 2 à 4                  | 2                 |
 | Taille du plateau       | 7 × 7 à 13 × 13        | 7 × 7             |
-| Pions carrés par joueur | 1 à 4                  | 1                 |
-| Pions ronds par joueur  | 1 à 4                  | 1                 |
+| Pions carrés par joueur | 0 à 4                  | 1                 |
+| Pions ronds par joueur  | 0 à 4                  | 1                 |
 | Destruction de murs     | Désactivée si zéro joker | Activée         |
 | Jokers par joueur       | 0 à 5                  | 1                 |
 | Temps par tour          | 30 à 180 s ou illimité | Illimité          |
 | Placement initial       | Libre / Aléatoire      | Libre             |
 | Ordre des joueurs       | Ordre de l'accueil     | Ordre de l'accueil |
 
-Le placement initial n'est pas chronométré. Le temps est illimité par défaut ; si le chronomètre est activé, la durée proposée est de 90 secondes. Les joueurs 3 et 4 sont ajoutés depuis l'accueil ; un nom vide les exclut de la partie.
+Au moins un pion par joueur est requis : une partie peut se jouer uniquement avec des pions ronds ou uniquement avec des pions carrés. Le placement initial n'est pas chronométré. Le temps est illimité par défaut ; si le chronomètre est activé, la durée proposée est de 90 secondes. Les joueurs 3 et 4 sont ajoutés depuis l'accueil ; un nom vide les exclut de la partie.
 
 Dans la version personnalisable, si le temps expire avant le déplacement, le tour est passé. S'il expire après le déplacement mais avant la construction, un mur valide est construit aléatoirement. Ces choix complètent les règles originales rapportées ci-dessus.
 
