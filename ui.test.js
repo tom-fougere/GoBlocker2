@@ -304,3 +304,17 @@ test('plateau navigable au clavier avec les flèches',()=>{
   assert.equal(vm.runInContext('focusIndex',context),8);
   assert.equal(cells[8].focused,true);assert.equal(cells[8].tabIndex,0);
 });
+
+test('survoler une case étoilée allume seulement le mur qui sera détruit',()=>{
+  const {context,elements}=app();
+  vm.runInContext(`state={size:7,players:[{name:'A',color:'red',jokers:1},{name:'B',color:'blue',jokers:1}],pieces:[{id:0,owner:0,type:'square',pos:24},{id:1,owner:1,type:'round',pos:46}],walls:new Set([edge(24,25),edge(26,27)]),wallOwners:new Map(),active:0,phase:'move',turns:0};selected=state.pieces[0];moves=legalMoves(state,selected);render();`,context);
+  const cells=elements['#board'].children;
+  const wall=cells[24].children.find(x=>x.className.startsWith('wall right'));
+  const other=cells[26].children.find(x=>x.className.startsWith('wall right'));
+  assert.match(cells[26].className,/can-break/);
+  cells[26].onmouseenter();
+  assert.match(wall.className,/target/);
+  assert.doesNotMatch(other.className,/target/);
+  cells[26].onmouseleave();
+  assert.doesNotMatch(wall.className,/target/);
+});

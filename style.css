@@ -2,9 +2,9 @@
 
 /* Les repères reprennent la couleur du joueur actif. */
 .cell.possible{border-color:var(--active-color);box-shadow:inset 0 0 0 2px var(--active-color);background:color-mix(in srgb,var(--active-color) 20%,#172131)}
-.cell.can-break::after{content:'✦';position:absolute;right:8%;top:3%;font-size:clamp(.65rem,1.3vw,1.1rem);color:var(--active-color)}
+
 .wall{background:var(--wall-color);box-shadow:0 0 8px var(--wall-color)}
-.wall.breakable{outline:2px dashed #fff;outline-offset:3px;z-index:3}
+
 .wall-choice{background:transparent;box-shadow:none}
 .wall-choice.right,.wall-choice.left{border-left:4px dashed var(--active-color)}
 .wall-choice.top,.wall-choice.bottom{border-top:4px dashed var(--active-color)}
@@ -214,3 +214,10 @@ label small{color:#8291a8;font-size:.75rem;font-weight:400}
 @media(min-width:801px){.board-wrap{max-width:min(800px,calc(100vh - 175px));justify-self:center}}
 #board .cell:has(.wall-choice){z-index:4}
 body{overflow-x:hidden}
+
+/* Destination qui casse un mur : case en pointillés avec étoile, mur visé en néon rouge au survol */
+#board .cell.can-break{border:2px dashed var(--active-color);box-shadow:none;background:color-mix(in srgb,var(--active-color) 8%,#172131)}
+#board .cell.can-break::before{content:'✦';font-size:clamp(.9rem,2.6vw,1.8rem);line-height:1;color:var(--active-color);opacity:.55;transition:opacity .15s,text-shadow .15s}
+#board .cell.can-break:hover::before,#board .cell.can-break:focus-visible::before{opacity:1;text-shadow:0 0 12px var(--active-color)}
+.wall.target{--wall-color:#ff3b4f;background:#ff3b4f;box-shadow:0 0 8px #ff3b4f,0 0 18px #ff3b4f,0 0 34px #ff3b4faa;z-index:3}
+#board .cell:has(.wall.target){z-index:5}
