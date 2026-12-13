@@ -147,7 +147,7 @@ Ces configurations sont des suggestions d'équilibrage et ne doivent pas constit
 - Permettre de jouer de 2 à 4 joueurs.
 - Attribuer une couleur différente à chaque joueur.
 - Permettre de personnaliser le nom des joueurs.
-- Tous les joueurs sont humains dans l'interface actuelle. Un prototype d'ordinateur local reste dans le code, mais son choix est désactivé.
+- Le joueur 1 est humain ; les joueurs 2 à 4 peuvent être humains ou contrôlés par l'ordinateur, au niveau normal (« IA ») ou difficile (« IA + »).
 - Garantir un nombre et un type de pions identiques pour chaque joueur.
 - Déterminer l'ordre de passage en début de partie.
 - Passer automatiquement au joueur suivant à la fin d'un tour.
@@ -304,7 +304,7 @@ Les victoires sont conservées lors des parties rejouées, sans sauvegarde persi
 | Affichage des scores en direct      | P1       |
 | Chronomètre                         | P1       |
 | Historique des actions              | Retiré à la demande de l'utilisateur |
-| Intelligence artificielle locale    | Prototype ajouté le 9 décembre 2026 ; choix désactivé |
+| Intelligence artificielle locale    | Ajoutée : glouton par territoire potentiel, deux niveaux |
 | Multijoueur en ligne                | P2       |
 | Sauvegarde des parties              | P2       |
 

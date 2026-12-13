@@ -13,7 +13,7 @@ Créer une application web de jeu de territoire en multijoueur local sur un mêm
 - Calcul des zones neutres, contestées et contrôlées ; fin de partie et classement avec départage.
 - Jeu local, interface accessible et adaptée aux écrans mobiles.
 
-La P1 comprend le chronomètre configurable, illimité par défaut, et les scores en direct. L'historique des actions a été retiré à la demande de l'utilisateur. Le prototype d'IA locale ajouté le 9 décembre 2026 reste dans le code, mais son choix est désactivé à la demande de l'utilisateur. Le jeu en ligne et la sauvegarde ne sont pas développés. Le calcul du score final est indispensable à la P0. Consulter le tableau d'état du README avant toute évolution.
+La P1 comprend le chronomètre configurable, illimité par défaut, et les scores en direct. L'historique des actions a été retiré à la demande de l'utilisateur. L'IA locale (glouton par territoire potentiel, niveaux normal et difficile) peut contrôler les joueurs 2 à 4 ; il n'y a pas de niveau aléatoire. Le jeu en ligne et la sauvegarde ne sont pas développés. Le calcul du score final est indispensable à la P0. Consulter le tableau d'état du README avant toute évolution.
 
 ## Design
 
