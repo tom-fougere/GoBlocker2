@@ -2,8 +2,15 @@
 // - « normal » : joue le tour complet (pion, destination, mur) qui maximise son évaluation.
 // - « hard » : garde ses meilleurs tours et anticipe la meilleure réponse du joueur suivant.
 const GoBlockerAI = (() => {
-  const rules = typeof module !== 'undefined' && module.exports ? require('./game.js') : {legalMoves, neighbours, edge, zones, hasMove};
-  const SURE = 3, POTENTIAL = 1, JOKER_COST = 1.5, HARD_CANDIDATES = 8, NOISE = 0.05;
+  const rules = typeof module !== 'undefined' && module.exports
+    ? require('./game.js')
+    : {legalMoves, neighbours, edge, zones, allSeparated, hasMove};
+
+  const SURE = 3;             // points par case d'une zone contrôlée seul
+  const POTENTIAL = 1;        // points par case atteinte en premier dans une zone partagée
+  const JOKER_COST = 1.5;     // malus pour un joker dépensé
+  const HARD_CANDIDATES = 8;  // tours examinés en profondeur par le niveau difficile
+  const NOISE = 0.05;         // départage aléatoire des tours de même valeur
 
   // Territoire de chaque joueur : cases sûres (zones fermées qu'il contrôle seul)
   // et cases potentielles (dans une zone partagée, cases qu'il atteint strictement le premier).
@@ -64,7 +71,7 @@ const GoBlockerAI = (() => {
     return list.sort((a, b) => b.value - a.value);
   }
 
-  const separated = state => rules.zones(state).every(z => z.owners.length < 2);
+  // Prochain joueur (autre que « owner ») capable de jouer, ou null.
   function nextPlayer(state, owner) {
     for (let n = 1; n < state.players.length; n++) {
       const p = (owner + n) % state.players.length;
@@ -73,6 +80,7 @@ const GoBlockerAI = (() => {
     return null;
   }
 
+  // Tour complet choisi par l'ordinateur : {move, wall}, ou null s'il est bloqué.
   function chooseTurn(state, owner, {level = 'normal', random = Math.random} = {}) {
     const list = candidates(state, owner, random);
     if (!list.length) return null;
@@ -80,7 +88,7 @@ const GoBlockerAI = (() => {
       let best = null, bestValue = -Infinity;
       for (const c of list.slice(0, HARD_CANDIDATES)) {
         let value = c.value;
-        const rival = separated(c.next) ? null : nextPlayer(c.next, owner);
+        const rival = rules.allSeparated(c.next) ? null : nextPlayer(c.next, owner);
         if (rival !== null) {
           const reply = candidates(c.next, rival, () => 0)[0];
           if (reply) value = evaluate(reply.next, owner) - (c.move.broken ? JOKER_COST : 0) + random() * NOISE;

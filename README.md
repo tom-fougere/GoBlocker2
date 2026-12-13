@@ -57,7 +57,16 @@ Un très léger tirage aléatoire départage seulement les coups de même valeur
 
 ## Développement et tests
 
-Le projet utilise HTML, CSS et JavaScript sans dépendance de production. `game.js` contient les calculs des règles, `ai.js` choisit les coups de l'ordinateur, `app.js` gère les interactions, et `index.html` / `style.css` définissent l'interface. Les instructions destinées aux agents figurent dans [AGENTS.md](AGENTS.md).
+Le projet utilise HTML, CSS et JavaScript sans dépendance de production. Les scripts sont chargés directement par `index.html`, dans cet ordre :
+
+- `game.js` : règles pures (déplacements, zones, scores, classement), sans accès à la page ;
+- `ai.js` : choix des coups de l'ordinateur ;
+- `app.js` : état de la partie et actions (placement, déplacement, mur, chronomètre, tours de l'ordinateur) ;
+- `render.js` : affichage du plateau et du panneau latéral ;
+- `wall-light.js` : faisceaux lumineux des murs ;
+- `setup.js` : écran d'accueil et lancement de la partie.
+
+`style.css` définit l'apparence ; l'ordre de ses règles compte. Les instructions destinées aux agents figurent dans [AGENTS.md](AGENTS.md).
 
 Avec Node.js installé, lancer à la racine du projet :
 
