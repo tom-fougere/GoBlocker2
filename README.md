@@ -37,7 +37,7 @@ Les données sont conservées uniquement en mémoire : recharger ou fermer la pa
 
 | Fonctionnalité | État | Précisions |
 | --- | --- | --- |
-| Jeu local, configuration, jokers et résultats | Ajoutés | 2 à 4 joueurs, sur un écran |
+| Jeu local, configuration, jokers et résultats | Ajoutés | 2 à 4 joueurs, sur un écran ; un clic hors du plateau désélectionne le pion pendant la phase de déplacement |
 | Chronomètre et scores en direct | Ajoutés | Temps configurable ou illimité |
 | Joueurs contrôlés par ordinateur | Indisponibles | Un prototype local ajouté le 9 décembre 2026 reste dans le code, mais le choix est désactivé dans l'interface |
 | Historique des actions | Retiré | Supprimé à la demande de l'utilisateur |
