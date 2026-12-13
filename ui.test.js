@@ -358,3 +358,27 @@ test('les deux formes ne peuvent pas être à zéro en même temps',()=>{
   form.elements.round.value='0';form.elements.round.onchange();
   assert.equal(form.elements.square.value,'1');
 });
+test('cliquer en dehors du plateau désélectionne le pion pris',()=>{
+  const {context,elements}=app();
+  vm.runInContext(`state={size:7,players:[{name:'A',color:'red',jokers:1},{name:'B',color:'blue',jokers:1}],pieces:[{id:0,owner:0,type:'round',pos:24},{id:1,owner:1,type:'square',pos:48}],walls:new Set(),wallOwners:new Map(),active:0,phase:'move',turns:0};render();`,context);
+  elements['#board'].children[24].onclick();
+  assert.equal(vm.runInContext('selected?.pos',context),24);
+  assert.ok(elements['#board'].children.some(x=>x.className.includes('possible')));
+  const onBoard={closest:s=>s.includes('#board')?{}:null};
+  assert.equal(vm.runInContext('deselectOutsideBoard',context)(onBoard),false);
+  assert.equal(vm.runInContext('selected?.pos',context),24);
+  const onButton={closest:s=>s.includes('button')?{}:null};
+  assert.equal(vm.runInContext('deselectOutsideBoard',context)(onButton),false);
+  const outside={closest:()=>null};
+  assert.equal(vm.runInContext('deselectOutsideBoard',context)(outside),true);
+  assert.equal(vm.runInContext('selected',context),null);
+  assert.equal(vm.runInContext('moves.length',context),0);
+  assert.ok(!elements['#board'].children.some(x=>x.className.includes('possible')||x.className.includes('selected')));
+  assert.equal(elements['#status'].textContent,'Sélectionnez un de vos pions');
+  elements['#board'].children[24].onclick();
+  elements['#board'].children[25].onclick();
+  assert.equal(vm.runInContext('state.phase',context),'wall');
+  assert.equal(vm.runInContext('deselectOutsideBoard',context)(outside),false);
+  assert.equal(vm.runInContext('state.phase',context),'wall');
+  assert.equal(vm.runInContext('pending.to',context),25);
+});
