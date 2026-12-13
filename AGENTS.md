@@ -7,7 +7,7 @@ Créer une application web de jeu de territoire en multijoueur local sur un mêm
 ## Périmètre P0
 
 - Plateau carré configurable de 7 à 13 cases de côté ; 2 à 4 joueurs.
-- Un à quatre pions de chaque forme par joueur, un par défaut ; noms configurables ; ordre des joueurs affichés à l'accueil ; placement libre alterné ou aléatoire.
+- Zéro à quatre pions de chaque forme par joueur (au moins un au total), un de chaque par défaut ; noms configurables ; ordre des joueurs affichés à l'accueil ; placement libre alterné ou aléatoire.
 - Déplacements propres à chaque forme, murs et destruction optionnelle avec jokers configurables.
 - Pour une destination accessible par plusieurs trajets, privilégier un trajet sans destruction et ne pas afficher d'étoile dans ce cas.
 - Calcul des zones neutres, contestées et contrôlées ; fin de partie et classement avec départage.
