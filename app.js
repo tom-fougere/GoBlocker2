@@ -60,7 +60,8 @@ function render(){const s=state,p=s.players[s.active], board=$('#board');const h
   scheduleAI();
 
 }
-const wallLightStrength={'#27e1c4':.064,'#ff817c':.128,'#b78aff':.128,'#f8c962':.096};
+// Intensité du faisceau : 0.32 = maquette de référence ; atténuation de 70 % pour toutes les couleurs (à ajuster après essais).
+const WALL_LIGHT_ATTENUATION=.7, wallLightAlpha=.32*(1-WALL_LIGHT_ATTENUATION);
 // Faisceau lumineux diffus projeté par chaque mur vers le bord le plus proche ; éteint là où deux couleurs se croisent.
 function drawWallLight(s,board){
   if(s.phase==='finished'||!s.wallOwners||!s.wallOwners.size||!board.offsetWidth)return;
@@ -82,7 +83,7 @@ function drawWallLight(s,board){
   for(const [color,[mask]] of masks){
     const [t,tx]=layer();tx.setTransform(1,0,0,1,0,0);tx.drawImage(mask,0,0);
     tx.globalCompositeOperation='destination-out';for(const [other,[m]] of masks)if(other!==color)tx.drawImage(m,0,0);
-    tx.globalCompositeOperation='source-in';tx.globalAlpha=wallLightStrength[color]??.1;tx.fillStyle=color;tx.fillRect(0,0,t.width,t.height);
+    tx.globalCompositeOperation='source-in';tx.globalAlpha=wallLightAlpha;tx.fillStyle=color;tx.fillRect(0,0,t.width,t.height);
     out.drawImage(t,0,0);
   }
   canvas.className='wall-light';canvas.setAttribute('aria-hidden','true');canvas.style.filter=`blur(${Math.round(cells[0].offsetWidth*.25)}px)`;board.append(canvas);
