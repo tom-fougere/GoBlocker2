@@ -27,9 +27,9 @@
       <div class="board-legend" aria-hidden="true"><span><i class="legend-selected"></i> Sélection</span><span><i class="legend-hover"></i> Survol</span></div>
     </section><button class="start-button" type="submit">Commencer la partie <span aria-hidden="true">→</span></button><p class="setup-footnote">En local · sur un même écran</p></div>
   </form>
-</section><section id="game" hidden><div class="board-wrap"><div id="board" aria-label="Plateau de jeu"></div></div><aside id="game-panel" aria-live="polite">
+</section><section id="game" hidden><div class="board-wrap" id="board-wrap"><div id="board" role="group" aria-label="Plateau de jeu. Utilisez les flèches pour vous déplacer entre les cases."></div></div><aside id="game-panel">
   <p class="eyebrow" id="panel-eyebrow">PARTIE LOCALE</p>
-  <h1 id="turn"></h1><p id="status"></p>
+  <h1 id="turn" aria-live="polite"></h1><p id="status" aria-live="polite"></p>
   <div id="timer" class="timer" hidden aria-label="Temps restant"><span>Temps restant</span><strong id="timer-value"></strong></div>
   <div id="controls"></div><div id="players"></div><p id="hint"></p>
   <section id="results" hidden aria-labelledby="turn">

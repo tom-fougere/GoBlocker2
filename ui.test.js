@@ -7,7 +7,7 @@ function makeElement(){
   const element={children:[],style:{setProperty(key,value){this[key]=value;}},className:'',title:'',attributes:{},hidden:false};
   Object.defineProperty(element,'innerHTML',{set(){element.children=[];},get(){return '';}});
   Object.defineProperty(element,'firstChild',{get(){return element.children[0];}});
-  element.classList={add(name){element.className+=' '+name;}};
+  element.classList={add(name){element.className+=' '+name;},remove(name){element.className=element.className.split(' ').filter(x=>x!==name).join(' ');},contains(name){return element.className.split(' ').includes(name);}};
   element.append=(...children)=>element.children.push(...children);
   element.setAttribute=(key,value)=>element.attributes[key]=value;
   element.focus=()=>{element.focused=true;};
@@ -15,7 +15,7 @@ function makeElement(){
   return element;
 }
 function app(){
-  const elements=Object.fromEntries(['settings','names','setup','game','board','board-preview','board-size-description','add-player2','add-player3','remove-player2','remove-player3','optional-player2','optional-player3','turn','status','controls','hint','players','results','results-winner','results-scores','results-turns','panel-eyebrow','home','primary-action','timer','timer-value'].map(x=>['#'+x,makeElement()]));
+  const elements=Object.fromEntries(['settings','names','setup','game','board','board-preview','board-size-description','add-player2','add-player3','remove-player2','remove-player3','optional-player2','optional-player3','turn','status','controls','hint','players','results','results-winner','results-scores','results-turns','panel-eyebrow','home','primary-action','timer','timer-value','board-wrap'].map(x=>['#'+x,makeElement()]));
   elements['#settings'].elements=Object.fromEntries(['size','square','round','jokers','placement','order','duration','unlimited','name0','name1','name2','name3','type1','type2','type3'].map(x=>[x,makeElement()]));
   for(const name of ['type1','type2','type3'])elements['#settings'].elements[name].value='human';
   elements['#settings'].elements.duration.value='90';
@@ -267,4 +267,40 @@ test('le choix humain ou IA reste associé à chaque joueur après une revanche'
   elements['#primary-action'].onclick();
   assert.equal(vm.runInContext('state.players[1].isAI',context),true);
   assert.equal(vm.runInContext('state.players[2].isAI',context),false);
+});
+
+test('néon de la couleur du joueur actif et panneau épuré',()=>{
+  const {context,elements}=app();
+  vm.runInContext(`state={size:7,duration:0,startJokers:0,players:[{name:'A',color:'red',jokers:0},{name:'B',color:'blue',jokers:0}],pieces:[{id:0,owner:0,type:'square',pos:0},{id:1,owner:1,type:'round',pos:48}],walls:new Set(),wallOwners:new Map(),active:0,phase:'move',turns:0};render();`,context);
+  assert.equal(elements['#game'].style['--active-color'],'red');
+  assert.match(elements['#board-wrap'].className,/ignite/);
+  assert.equal(elements['#timer'].hidden,true);
+  assert.equal(elements['#panel-eyebrow'].hidden,true);
+  assert.equal(elements['#primary-action'].className,'secondary');
+  assert.doesNotMatch(elements['#players'].children[0].children[1].children[1].textContent,/joker|victoire/);
+  vm.runInContext('state.active=1;render()',context);
+  assert.equal(elements['#game'].style['--active-color'],'blue');
+});
+
+test('murs : libellés en français et placement : forme choisie visible',()=>{
+  const {context,elements}=app();
+  vm.runInContext(`state={size:7,players:[{name:'A',color:'red',jokers:0,remaining:{square:1,round:1}},{name:'B',color:'blue',jokers:0,remaining:{square:1,round:1}}],pieces:[],walls:new Set(),wallOwners:new Map(),active:0,phase:'placement',sequence:[0,1,1,0],turns:0};render();`,context);
+  assert.equal(elements['#board'].className,'placing-square');
+  assert.equal(elements['#controls'].children[0].attributes['aria-pressed'],'true');
+  vm.runInContext(`state.phase='move';state.pieces=[{id:0,owner:0,type:'square',pos:24},{id:1,owner:1,type:'round',pos:48}];applyMove(legalMoves(state,state.pieces[0])[0]);`,context);
+  const labels=elements['#board'].children[vm.runInContext('pending.to',context)].children.filter(x=>x.className.startsWith('wall-choice')).map(x=>x.attributes['aria-label']);
+  assert.ok(labels.length>0);
+  for(const label of labels)assert.match(label,/Construire un mur (en haut|en bas|à gauche|à droite)/);
+});
+
+test('plateau navigable au clavier avec les flèches',()=>{
+  const {context,elements}=app();
+  vm.runInContext(`state={size:7,duration:0,players:[{name:'A',color:'red',jokers:0},{name:'B',color:'blue',jokers:0}],pieces:[{id:0,owner:0,type:'square',pos:0},{id:1,owner:1,type:'round',pos:48}],walls:new Set(),wallOwners:new Map(),active:0,phase:'move',turns:0};render();`,context);
+  const cells=elements['#board'].children;
+  assert.equal(cells[0].tabIndex,0);assert.equal(cells[1].tabIndex,-1);
+  const key=k=>elements['#board'].onkeydown({key:k,target:cells[0],preventDefault(){}});
+  key('ArrowLeft');assert.equal(vm.runInContext('focusIndex',context),0);
+  key('ArrowRight');key('ArrowDown');
+  assert.equal(vm.runInContext('focusIndex',context),8);
+  assert.equal(cells[8].focused,true);assert.equal(cells[8].tabIndex,0);
 });
