@@ -15,6 +15,9 @@ const cellLabel = (size, pos) => `${pos % size + 1}, ${Math.floor(pos / size) + 
 
 function render() {
   const s = state, board = $('#board');
+  if (armedBreak !== null && !(s.phase === 'move' && selected && chooseDestinationMove(moves, armedBreak)?.broken)) {
+    armedBreak = null;
+  }
   const hadFocus = !!document.activeElement && !!board.contains && board.contains(document.activeElement);
   focusIndex = Math.max(0, Math.min(s.size * s.size - 1, focusIndex));
 
@@ -45,10 +48,18 @@ function renderBoard(s, board) {
   const destinations = new Set(moves.map(m => m.to));
   const territory = territoryOwners(s);
   const wallEls = new Map(), breakCells = [];
+  board.onpointerdown = e => { lastPointer = e.pointerType || 'mouse'; };
+  // Un toucher dans l'espace entre deux cases vaut pour la case la plus proche.
+  board.onclick = e => {
+    if (e.target !== board) return;
+    const i = cellAtPoint(s, board, e);
+    if (i !== null) tapCell(i, e);
+  };
 
   for (let i = 0; i < s.size * s.size; i++) {
     const cell = document.createElement('button');
-    cell.className = 'cell' + (destinations.has(i) ? ' possible' : '') + (selected?.pos === i ? ' selected' : '');
+    cell.className = 'cell' + (destinations.has(i) ? ' possible' : '') + (selected?.pos === i ? ' selected' : '')
+      + (armedBreak === i ? ' armed' : '');
     if (territory.has(i)) {
       const owner = s.players[territory.get(i)];
       cell.classList.add('territory');
@@ -67,10 +78,7 @@ function renderBoard(s, board) {
     cell.setAttribute('aria-label', `Case ${cellLabel(s.size, i)}${destinations.has(i) ? ', destination possible' : ''}${cell.title ? ' : ' + cell.title : ''}`);
     cell.tabIndex = i === focusIndex ? 0 : -1;
     cell.onfocus = () => { focusIndex = i; };
-    cell.onclick = () => {
-      focusIndex = i;
-      if (!isAiTurn()) clickCell(i);
-    };
+    cell.onclick = e => tapCell(i, e);
 
     const piece = pieceAt.get(i);
     if (piece) {
@@ -104,6 +112,54 @@ function renderBoard(s, board) {
     cell.onfocus = () => { focus?.(); highlight(true); };
     cell.onblur = () => highlight(false);
   }
+  if (armedBreak !== null) wallEls.get(chooseDestinationMove(moves, armedBreak).broken)?.classList.add('target');
+}
+
+// --- Toucher et clic sur le plateau -------------------------------------------------------------
+
+// Clic ou toucher sur une case. Au tactile (pas au clavier ni à la souris) :
+// - une case étoilée allume d'abord le mur qui sera cassé, un second toucher confirme ;
+// - pendant la pose du mur, toucher une case voisine du pion construit le mur de ce côté.
+function tapCell(i, e) {
+  focusIndex = i;
+  if (isAiTurn()) return;
+  const touch = !!e && e.detail > 0 && lastPointer !== 'mouse';
+  if (state.phase === 'wall') {
+    if (touch) wallFromTap(state, $('#board'), e);
+    return;
+  }
+  if (touch && state.phase === 'move' && armedBreak !== i && chooseDestinationMove(moves, i)?.broken) {
+    armedBreak = i;
+    render();
+    return;
+  }
+  armedBreak = null;
+  clickCell(i);
+}
+
+// Position d'un point du plateau, en cases (0 à size), à partir des coordonnées du pointeur.
+function boardPoint(s, board, e) {
+  const rect = board.getBoundingClientRect();
+  return {x: (e.clientX - rect.left) / rect.width * s.size, y: (e.clientY - rect.top) / rect.height * s.size};
+}
+
+function cellAtPoint(s, board, e) {
+  const {x, y} = boardPoint(s, board, e);
+  if (x < 0 || y < 0 || x >= s.size || y >= s.size) return null;
+  return Math.floor(y) * s.size + Math.floor(x);
+}
+
+// Choisit le mur du côté touché autour du pion qui vient de bouger : la direction dominante
+// depuis le centre du pion désigne le côté. Un toucher trop central, trop en diagonale
+// ou trop loin (au-delà des cases voisines) est ignoré.
+function wallFromTap(s, board, e) {
+  const pos = pending.to, {x, y} = boardPoint(s, board, e);
+  const dx = x - (pos % s.size + 0.5), dy = y - (Math.floor(pos / s.size) + 0.5);
+  const ax = Math.abs(dx), ay = Math.abs(dy);
+  if (Math.max(ax, ay) > 1.5 || Math.max(ax, ay) < 0.2 || Math.abs(ax - ay) < 0.15) return;
+  const n = ax > ay ? pos + Math.sign(dx) : pos + Math.sign(dy) * s.size;
+  if (!freeWallSpots(s, pos).includes(n) || checkExpiry()) return;
+  placeWall(pos, n);
 }
 
 // Propriétaire de chaque case de territoire, affiché seulement en fin de partie.
@@ -153,7 +209,8 @@ function renderPanel(s) {
   const finished = s.phase === 'finished';
   renderTurn(s);
   $('#status').textContent = s.phase === 'move'
-    ? (selected ? 'Choisissez une destination éclairée' : 'Sélectionnez un de vos pions')
+    ? (armedBreak !== null ? 'Touchez à nouveau l’étoile pour casser le mur en rouge'
+      : selected ? 'Choisissez une destination éclairée' : 'Sélectionnez un de vos pions')
     : STATUS_TEXT[s.phase];
   $('#controls').innerHTML = '';
   if (s.phase === 'placement') renderShapeChoices(s);

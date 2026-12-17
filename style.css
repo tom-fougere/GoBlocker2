@@ -1330,3 +1330,42 @@ body {
   background: color-mix(in srgb, var(--color) 35%, #152030);
   color: #fff;
 }
+
+/* Tactile : pas de zoom au double toucher ni de flash gris, sélection et étoile armée bien visibles */
+#board {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+#board button {
+  -webkit-tap-highlight-color: transparent;
+}
+#board .cell.selected {
+  outline: 3px solid #fff;
+  outline-offset: -1px;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--active-color) 70%, transparent);
+  z-index: 3;
+}
+#board .cell.can-break.armed {
+  outline: 3px solid #ff3b4f;
+  background: color-mix(in srgb, #ff3b4f 18%, #172131);
+}
+#board .cell.can-break.armed::before {
+  opacity: 1;
+  color: #ff3b4f;
+  text-shadow: 0 0 12px #ff3b4f;
+}
+/* Petits écrans : plateau un peu plus grand pour élargir les cases */
+@media (max-width: 520px) {
+  #board {
+    gap: 2px;
+  }
+  .board-wrap {
+    padding: 6px;
+  }
+  main:has(#game:not([hidden])) {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+}
