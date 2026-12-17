@@ -17,7 +17,7 @@ function makeElement(){
 // Scripts chargés par index.html, dans le même ordre que le navigateur.
 const scripts=[...fs.readFileSync('index.html','utf8').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]);
 function app(){
-  const elements=Object.fromEntries(['settings','names','setup','game','board','board-preview','board-size-description','add-player2','add-player3','remove-player2','remove-player3','optional-player2','optional-player3','turn','status','controls','hint','players','results','results-winner','results-scores','results-turns','panel-eyebrow','home','primary-action','timer','timer-value','board-wrap'].map(x=>['#'+x,makeElement()]));
+  const elements=Object.fromEntries(['settings','names','setup','game','board','board-preview','board-size-description','add-player2','add-player3','remove-player2','remove-player3','optional-player2','optional-player3','turn','status','controls','hint','players','results','results-winner','results-scores','results-turns','panel-eyebrow','home','undo','primary-action','timer','timer-value','board-wrap'].map(x=>['#'+x,makeElement()]));
   elements['#settings'].elements=Object.fromEntries(['size','square','round','jokers','placement','order','duration','unlimited','name0','name1','name2','name3','type1','type2','type3'].map(x=>[x,makeElement()]));
   for(const name of ['type1','type2','type3'])elements['#settings'].elements[name].value='human';
   elements['#settings'].elements.duration.value='90';
@@ -401,4 +401,81 @@ test('nouvelle partie : séquence de placement alternée et tirage aléatoire de
   assert.equal(random.pieces.length,9);
   assert.equal(new Set(random.pieces.map(p=>p.pos)).size,9);
   assert.deepEqual(plain(random.pieces.filter(p=>p.owner===1).map(p=>p.type)),['square','square','round']);
+});
+
+test('annuler : revient avant le déplacement en attente de mur, une seule fois',()=>{
+  const {context,elements}=app();
+  vm.runInContext(`state={size:7,duration:0,players:[{name:'A',color:'red',jokers:1},{name:'B',color:'blue',jokers:1}],pieces:[{id:0,owner:0,type:'round',pos:24},{id:1,owner:1,type:'square',pos:48}],walls:new Set([edge(24,25)]),wallOwners:new Map([[edge(24,25),'blue']]),active:0,phase:'move',turns:0};undoSnapshot=null;render();`,context);
+  assert.equal(elements['#undo'].disabled,true);
+  elements['#board'].children[24].onclick();
+  elements['#board'].children[25].onclick();
+  assert.equal(vm.runInContext('state.phase',context),'wall');
+  assert.equal(vm.runInContext('state.players[0].jokers',context),0);
+  assert.equal(elements['#undo'].disabled,false);
+  assert.match(elements['#undo'].title,/déplacement/);
+  elements['#undo'].onclick();
+  assert.equal(vm.runInContext('state.phase',context),'move');
+  assert.equal(vm.runInContext('state.pieces[0].pos',context),24);
+  assert.equal(vm.runInContext('state.players[0].jokers',context),1);
+  assert.equal(vm.runInContext('state.walls.has(edge(24,25))',context),true);
+  assert.equal(vm.runInContext("state.wallOwners.get(edge(24,25))",context),'blue');
+  assert.equal(vm.runInContext('pending',context),null);
+  assert.equal(elements['#undo'].disabled,true);
+  assert.equal(vm.runInContext('undo()',context),false);
+});
+
+test('annuler après la pose du mur rend la main au joueur qui vient de jouer',()=>{
+  const {context,elements}=app();
+  vm.runInContext(`state={size:7,duration:0,players:[{name:'A',color:'red',jokers:0},{name:'B',color:'blue',jokers:0}],pieces:[{id:0,owner:0,type:'square',pos:24},{id:1,owner:1,type:'square',pos:0}],walls:new Set(),wallOwners:new Map(),active:0,phase:'move',turns:0};undoSnapshot=null;render();`,context);
+  elements['#board'].children[24].onclick();
+  elements['#board'].children[25].onclick();
+  const choice=elements['#board'].children[25].children.find(x=>x.className.includes('wall-choice'));
+  choice.onclick({stopPropagation(){}});
+  assert.equal(vm.runInContext('state.active',context),1);
+  assert.equal(vm.runInContext('state.walls.size',context),1);
+  assert.equal(vm.runInContext('state.turns',context),1);
+  elements['#undo'].onclick();
+  assert.equal(vm.runInContext('state.active',context),0);
+  assert.equal(vm.runInContext('state.phase',context),'move');
+  assert.equal(vm.runInContext('state.walls.size',context),0);
+  assert.equal(vm.runInContext('state.wallSides?.size||0',context),0);
+  assert.equal(vm.runInContext('state.turns',context),0);
+  assert.equal(vm.runInContext('state.pieces[0].pos',context),24);
+});
+
+test('contre l’ordinateur, annuler efface aussi son tour et rend la main à l’humain',()=>{
+  const {context,elements}=app();
+  vm.runInContext(`state={size:7,duration:0,players:[{name:'A',color:'red',jokers:0},{name:'Ordi',color:'blue',isAI:true,aiLevel:'normal',jokers:0}],pieces:[{id:0,owner:0,type:'square',pos:24},{id:1,owner:1,type:'square',pos:0}],walls:new Set(),wallOwners:new Map(),active:0,phase:'move',turns:0};undoSnapshot=null;render();`,context);
+  elements['#board'].children[24].onclick();
+  elements['#board'].children[25].onclick();
+  elements['#board'].children[25].children.find(x=>x.className.includes('wall-choice')).onclick({stopPropagation(){}});
+  vm.runInContext('playAI();playAI();',context);
+  assert.equal(vm.runInContext('state.turns',context),2);
+  assert.equal(vm.runInContext('state.active',context),0);
+  assert.equal(elements['#undo'].disabled,false);
+  elements['#undo'].onclick();
+  assert.equal(vm.runInContext('state.turns',context),0);
+  assert.equal(vm.runInContext('state.active',context),0);
+  assert.equal(vm.runInContext('state.walls.size',context),0);
+  assert.equal(vm.runInContext('state.pieces[1].pos',context),0);
+});
+
+test('annuler un placement libre et bouton masqué en fin de partie',()=>{
+  const {context,elements}=app();
+  const form=elements['#settings'];
+  Object.assign(form.elements,{square:{value:'1'},round:{value:'1'},jokers:{value:'0'},placement:{value:'free'},name0:{value:'A'},name1:{value:'B'}});
+  form.onsubmit({preventDefault(){}});
+  assert.equal(elements['#undo'].disabled,true);
+  elements['#board'].children[10].onclick();
+  assert.equal(vm.runInContext('state.pieces.length',context),1);
+  assert.equal(vm.runInContext('state.active',context),1);
+  elements['#undo'].onclick();
+  assert.equal(vm.runInContext('state.pieces.length',context),0);
+  assert.equal(vm.runInContext('state.active',context),0);
+  assert.equal(vm.runInContext('state.players[0].remaining.square',context),1);
+  assert.equal(vm.runInContext('state.sequence.length',context),4);
+  elements['#board'].children[10].onclick();
+  elements['#primary-action'].onclick();
+  assert.equal(elements['#undo'].hidden,true);
+  assert.equal(vm.runInContext('undo()',context),false);
 });
