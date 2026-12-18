@@ -1344,6 +1344,36 @@ body {
   color: #fff;
 }
 
+/* Tactile : pas de zoom au double toucher ni de flash gris, sélection bien visible */
+#board {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+#board button {
+  -webkit-tap-highlight-color: transparent;
+}
+#board .cell.selected {
+  outline: 3px solid #fff;
+  outline-offset: -1px;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--active-color) 70%, transparent);
+  z-index: 3;
+}
+/* Petits écrans : plateau un peu plus grand pour élargir les cases */
+@media (max-width: 520px) {
+  #board {
+    gap: 2px;
+  }
+  .board-wrap {
+    padding: 6px;
+  }
+  main:has(#game:not([hidden])) {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+}
+
 /* Annulation d'une étape : sur toute la largeur, au-dessus des deux autres actions */
 .panel-actions .undo {
   grid-column: 1 / -1;

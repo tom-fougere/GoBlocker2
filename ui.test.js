@@ -403,6 +403,44 @@ test('nouvelle partie : séquence de placement alternée et tirage aléatoire de
   assert.deepEqual(plain(random.pieces.filter(p=>p.owner===1).map(p=>p.type)),['square','square','round']);
 });
 
+test('tactile : un toucher entre deux cases vaut pour la case la plus proche, retoucher le pion le désélectionne',()=>{
+  const {context,elements}=app();
+  vm.runInContext(`state={size:7,players:[{name:'A',color:'red',jokers:0},{name:'B',color:'blue',jokers:0}],pieces:[{id:0,owner:0,type:'square',pos:24},{id:1,owner:1,type:'square',pos:48}],walls:new Set(),wallOwners:new Map(),active:0,phase:'move',turns:0};render();`,context);
+  const board=elements['#board'];
+  // Plateau factice de 130 px : la case 24 (colonne 4, ligne 4) couvre 55,7 à 74,3 px.
+  board.onpointerdown({pointerType:'touch'});
+  board.onclick({target:board,detail:1,clientX:74,clientY:65});
+  assert.equal(vm.runInContext('selected?.pos',context),24);
+  board.children[24].onclick({detail:1,clientX:65,clientY:65});
+  assert.equal(vm.runInContext('selected',context),null);
+});
+
+test('tactile : un seul toucher sur une case étoilée casse le mur',()=>{
+  const {context,elements}=app();
+  vm.runInContext(`state={size:7,players:[{name:'A',color:'red',jokers:1},{name:'B',color:'blue',jokers:1}],pieces:[{id:0,owner:0,type:'round',pos:24},{id:1,owner:1,type:'square',pos:48}],walls:new Set([edge(24,25)]),wallOwners:new Map([[edge(24,25),'blue']]),active:0,phase:'move',turns:0}; selected=state.pieces[0];moves=legalMoves(state,selected);render();`,context);
+  const board=elements['#board'];
+  board.onpointerdown({pointerType:'touch'});
+  board.children[25].onclick({detail:1,clientX:84,clientY:65});
+  assert.equal(vm.runInContext('state.pieces[0].pos',context),25);
+  assert.equal(vm.runInContext('state.players[0].jokers',context),0);
+  assert.equal(vm.runInContext('state.walls.has(edge(24,25))',context),false);
+});
+
+test('tactile : toucher une case voisine du pion construit le mur de ce côté',()=>{
+  const {context,elements}=app();
+  vm.runInContext(`state={size:7,players:[{name:'A',color:'red',jokers:0},{name:'B',color:'blue',jokers:0}],pieces:[{id:0,owner:0,type:'square',pos:24},{id:1,owner:1,type:'square',pos:48}],walls:new Set([edge(24,31)]),wallOwners:new Map(),active:0,phase:'wall',turns:0};pending={piece:0,to:24};render();`,context);
+  const board=elements['#board'];
+  board.onpointerdown({pointerType:'touch'});
+  // Trop en diagonale, puis côté bas déjà muré : rien ne se passe.
+  board.children[32].onclick({detail:1,clientX:84,clientY:84});
+  board.children[31].onclick({detail:1,clientX:65,clientY:84});
+  assert.equal(vm.runInContext('state.phase',context),'wall');
+  // Case de gauche : mur à gauche du pion.
+  board.children[23].onclick({detail:1,clientX:46,clientY:66});
+  assert.equal(vm.runInContext('state.walls.has(edge(23,24))',context),true);
+  assert.equal(vm.runInContext('state.active',context),1);
+});
+
 test('annuler : revient avant le déplacement en attente de mur, une seule fois',()=>{
   const {context,elements}=app();
   vm.runInContext(`state={size:7,duration:0,players:[{name:'A',color:'red',jokers:1},{name:'B',color:'blue',jokers:1}],pieces:[{id:0,owner:0,type:'round',pos:24},{id:1,owner:1,type:'square',pos:48}],walls:new Set([edge(24,25)]),wallOwners:new Map([[edge(24,25),'blue']]),active:0,phase:'move',turns:0};undoSnapshot=null;render();`,context);
