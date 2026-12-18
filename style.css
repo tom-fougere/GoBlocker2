@@ -1344,7 +1344,7 @@ body {
   color: #fff;
 }
 
-/* Tactile : pas de zoom au double toucher ni de flash gris, sélection et étoile armée bien visibles */
+/* Tactile : pas de zoom au double toucher ni de flash gris, sélection bien visible */
 #board {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
@@ -1359,15 +1359,6 @@ body {
   outline-offset: -1px;
   box-shadow: 0 0 12px color-mix(in srgb, var(--active-color) 70%, transparent);
   z-index: 3;
-}
-#board .cell.can-break.armed {
-  outline: 3px solid #ff3b4f;
-  background: color-mix(in srgb, #ff3b4f 18%, #172131);
-}
-#board .cell.can-break.armed::before {
-  opacity: 1;
-  color: #ff3b4f;
-  text-shadow: 0 0 12px #ff3b4f;
 }
 /* Petits écrans : plateau un peu plus grand pour élargir les cases */
 @media (max-width: 520px) {

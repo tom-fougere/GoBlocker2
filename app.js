@@ -20,7 +20,6 @@ let pending = null;         // déplacement effectué, en attente de la pose du 
 let placementType = 'square';
 let resultShown = false;    // la victoire de la partie terminée a déjà été comptée
 let lastPointer = 'mouse';  // type du dernier pointeur posé sur le plateau (mouse, touch, pen)
-let armedBreak = null;      // au tactile, case étoilée touchée une fois : un second toucher confirme
 const wins = new Map();      // victoires de la session, par couleur de joueur
 let clockId = null, deadline = null;
 let aiTimer = null, aiPlan = null;

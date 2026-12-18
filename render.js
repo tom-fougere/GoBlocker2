@@ -15,9 +15,6 @@ const cellLabel = (size, pos) => `${pos % size + 1}, ${Math.floor(pos / size) + 
 
 function render() {
   const s = state, board = $('#board');
-  if (armedBreak !== null && !(s.phase === 'move' && selected && chooseDestinationMove(moves, armedBreak)?.broken)) {
-    armedBreak = null;
-  }
   const hadFocus = !!document.activeElement && !!board.contains && board.contains(document.activeElement);
   focusIndex = Math.max(0, Math.min(s.size * s.size - 1, focusIndex));
 
@@ -58,8 +55,7 @@ function renderBoard(s, board) {
 
   for (let i = 0; i < s.size * s.size; i++) {
     const cell = document.createElement('button');
-    cell.className = 'cell' + (destinations.has(i) ? ' possible' : '') + (selected?.pos === i ? ' selected' : '')
-      + (armedBreak === i ? ' armed' : '');
+    cell.className = 'cell' + (destinations.has(i) ? ' possible' : '') + (selected?.pos === i ? ' selected' : '');
     if (territory.has(i)) {
       const owner = s.players[territory.get(i)];
       cell.classList.add('territory');
@@ -112,14 +108,12 @@ function renderBoard(s, board) {
     cell.onfocus = () => { focus?.(); highlight(true); };
     cell.onblur = () => highlight(false);
   }
-  if (armedBreak !== null) wallEls.get(chooseDestinationMove(moves, armedBreak).broken)?.classList.add('target');
 }
 
 // --- Toucher et clic sur le plateau -------------------------------------------------------------
 
-// Clic ou toucher sur une case. Au tactile (pas au clavier ni à la souris) :
-// - une case étoilée allume d'abord le mur qui sera cassé, un second toucher confirme ;
-// - pendant la pose du mur, toucher une case voisine du pion construit le mur de ce côté.
+// Clic ou toucher sur une case. Au tactile (pas au clavier ni à la souris), pendant la pose
+// du mur, toucher une case voisine du pion construit le mur de ce côté.
 function tapCell(i, e) {
   focusIndex = i;
   if (isAiTurn()) return;
@@ -128,12 +122,6 @@ function tapCell(i, e) {
     if (touch) wallFromTap(state, $('#board'), e);
     return;
   }
-  if (touch && state.phase === 'move' && armedBreak !== i && chooseDestinationMove(moves, i)?.broken) {
-    armedBreak = i;
-    render();
-    return;
-  }
-  armedBreak = null;
   clickCell(i);
 }
 
@@ -209,8 +197,7 @@ function renderPanel(s) {
   const finished = s.phase === 'finished';
   renderTurn(s);
   $('#status').textContent = s.phase === 'move'
-    ? (armedBreak !== null ? 'Touchez à nouveau l’étoile pour casser le mur en rouge'
-      : selected ? 'Choisissez une destination éclairée' : 'Sélectionnez un de vos pions')
+    ? (selected ? 'Choisissez une destination éclairée' : 'Sélectionnez un de vos pions')
     : STATUS_TEXT[s.phase];
   $('#controls').innerHTML = '';
   if (s.phase === 'placement') renderShapeChoices(s);

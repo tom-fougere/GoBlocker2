@@ -415,24 +415,15 @@ test('tactile : un toucher entre deux cases vaut pour la case la plus proche, re
   assert.equal(vm.runInContext('selected',context),null);
 });
 
-test('tactile : une case étoilée demande un second toucher avant de casser le mur',()=>{
+test('tactile : un seul toucher sur une case étoilée casse le mur',()=>{
   const {context,elements}=app();
   vm.runInContext(`state={size:7,players:[{name:'A',color:'red',jokers:1},{name:'B',color:'blue',jokers:1}],pieces:[{id:0,owner:0,type:'round',pos:24},{id:1,owner:1,type:'square',pos:48}],walls:new Set([edge(24,25)]),wallOwners:new Map([[edge(24,25),'blue']]),active:0,phase:'move',turns:0}; selected=state.pieces[0];moves=legalMoves(state,selected);render();`,context);
   const board=elements['#board'];
   board.onpointerdown({pointerType:'touch'});
   board.children[25].onclick({detail:1,clientX:84,clientY:65});
-  assert.equal(vm.runInContext('state.pieces[0].pos',context),24);
-  assert.match(board.children[25].className,/armed/);
-  assert.match(board.children[24].children.find(x=>x.className.includes('wall')).className,/target/);
-  assert.match(elements['#status'].textContent,/Touchez à nouveau/);
-  board.children[25].onclick({detail:1,clientX:84,clientY:65});
   assert.equal(vm.runInContext('state.pieces[0].pos',context),25);
   assert.equal(vm.runInContext('state.players[0].jokers',context),0);
-  // À la souris, le clic reste direct (l'aperçu se fait au survol).
-  vm.runInContext(`state.phase='move';state.pieces[0].pos=24;state.players[0].jokers=1;state.walls=new Set([edge(24,25)]);pending=null;selected=state.pieces[0];moves=legalMoves(state,selected);render();`,context);
-  board.onpointerdown({pointerType:'mouse'});
-  board.children[25].onclick({detail:1,clientX:84,clientY:65});
-  assert.equal(vm.runInContext('state.pieces[0].pos',context),25);
+  assert.equal(vm.runInContext('state.walls.has(edge(24,25))',context),false);
 });
 
 test('tactile : toucher une case voisine du pion construit le mur de ce côté',()=>{
