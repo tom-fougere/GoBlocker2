@@ -25,6 +25,17 @@ Le contour du plateau s'allume comme un néon à la couleur du joueur dont c'est
 
 Un pion carré avance d'une ou deux cases en ligne droite, horizontalement ou verticalement. Un pion rond avance d'une case dans ces directions et peut poursuivre d'une seconde case en tournant à 90°. Un pion ne peut pas traverser un autre pion ni finir sur une case occupée. Un joueur sans tour valide est passé.
 
+## Annuler le dernier coup
+
+Pendant la partie, le bouton « Annuler le dernier coup » du panneau latéral (ou Ctrl+Z) revient une étape en arrière :
+
+- après un déplacement, tant que le mur n'est pas posé, le pion revient à sa case et le joker éventuellement utilisé est rendu ;
+- une fois le mur posé, tout le tour est annulé et la main revient au joueur qui vient de jouer ;
+- contre l'ordinateur, les tours qu'il a joués depuis sont annulés aussi et la main revient à l'humain ;
+- en placement libre, le dernier pion posé est retiré.
+
+Une seule étape est conservée : le bouton reste inactif jusqu'à la prochaine action. Il disparaît en fin de partie. Le chronomètre repart à zéro pour le joueur qui rejoue.
+
 ## Fin de partie
 
 La partie s'arrête lorsque les joueurs sont tous séparés dans leurs zones ou lorsqu'aucun ne peut jouer. Une zone contenant des pions d'un seul joueur lui rapporte un point par case ; les zones vides ou partagées ne rapportent rien. Le plus grand territoire individuel départage les joueurs à égalité de points ; si ce critère est également identique, l'égalité est maintenue.
@@ -42,7 +53,7 @@ Les données sont conservées uniquement en mémoire : recharger ou fermer la pa
 | Joueurs contrôlés par ordinateur | Ajoutés | Deux niveaux : IA (normal) et IA + (difficile), voir « Joueur ordinateur » |
 | Historique des actions | Retiré | Supprimé à la demande de l'utilisateur |
 | Jeu en ligne et sauvegarde | Non développés | Évolutions possibles |
-| Annulation d'un coup | Non développée | Présente uniquement sur la maquette |
+| Annulation d'un coup | Ajoutée | Une seule étape, voir « Annuler le dernier coup » |
 
 ## Joueur ordinateur
 

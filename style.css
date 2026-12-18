@@ -1343,3 +1343,23 @@ body {
   background: color-mix(in srgb, var(--color) 35%, #152030);
   color: #fff;
 }
+
+/* Annulation d'une étape : sur toute la largeur, au-dessus des deux autres actions */
+.panel-actions .undo {
+  grid-column: 1 / -1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.panel-actions.quiet .undo:not(:disabled) {
+  color: #e6edf7;
+  border-color: color-mix(in srgb, var(--active-color, #45566d) 45%, #2a3647);
+}
+.panel-actions .undo:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.panel-actions .undo[hidden] {
+  display: none;
+}

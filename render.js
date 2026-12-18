@@ -172,10 +172,21 @@ function renderPanel(s) {
   }
 
   $('#hint').textContent = panelHint(s);
+  renderUndo(s);
   $('#primary-action').textContent = finished ? 'Rejouer' : 'Clore la partie';
   $('#primary-action').className = finished ? '' : 'secondary';
   const actions = $('.panel-actions');
   if (actions) actions.className = 'panel-actions' + (finished ? '' : ' quiet');
+}
+
+// Bouton d'annulation : masqué en fin de partie, inactif tant qu'aucune étape n'est à annuler.
+function renderUndo(s) {
+  const button = $('#undo');
+  button.hidden = s.phase === 'finished';
+  button.disabled = !canUndo();
+  button.title = s.phase === 'wall' && !isAiTurn()
+    ? 'Annuler le déplacement du pion (Ctrl+Z)'
+    : 'Revenir au début du dernier tour joué (Ctrl+Z)';
 }
 
 function renderTurn(s) {
