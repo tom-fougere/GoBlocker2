@@ -24,6 +24,7 @@ let armedBreak = null;      // au tactile, case étoilée touchée une fois : un
 const wins = new Map();      // victoires de la session, par couleur de joueur
 let clockId = null, deadline = null;
 let aiTimer = null, aiPlan = null;
+let undoSnapshot = null;    // état avant la dernière action d'un humain (une seule étape d'annulation)
 
 const shuffle = list => {
   for (let i = list.length - 1; i > 0; i--) {
@@ -80,6 +81,7 @@ function startGame(settings) {
   resultShown = false;
   litTurn = null;
   focusIndex = 0;
+  undoSnapshot = null;
   $('#setup').hidden = true;
   $('#game').hidden = false;
   startClock();
@@ -118,6 +120,7 @@ function clickCell(i) {
 function placePiece(i) {
   const s = state, player = s.players[s.active];
   if (s.pieces.some(p => p.pos === i) || !player.remaining[placementType]) return;
+  rememberForUndo();
   s.pieces.push({id: s.pieces.length, owner: s.active, type: placementType, pos: i});
   player.remaining[placementType]--;
   s.sequence.shift();
@@ -137,6 +140,7 @@ function placePiece(i) {
 
 function applyMove(move) {
   const s = state;
+  rememberForUndo();
   if (move.broken) {
     s.walls.delete(move.broken);
     s.wallOwners.delete(move.broken);
@@ -163,6 +167,49 @@ function placeWall(pos, n) {
   finishOrAdvance(s);
   startClock();
   render();
+}
+
+// --- Annulation d'une étape -------------------------------------------------------------------
+// Avant chaque placement ou déplacement d'un humain, on garde une copie de la partie.
+// « Annuler » la restaure : le déplacement en attente de mur, ou bien le dernier tour joué
+// (avec les tours de l'ordinateur qui l'ont suivi). Une seule étape est conservée.
+
+function copyGame(s) {
+  return {
+    players: s.players.map(p => ({...p, ...(p.remaining && {remaining: {...p.remaining}})})),
+    pieces: s.pieces.map(p => ({...p})),
+    walls: new Set(s.walls),
+    wallOwners: new Map(s.wallOwners),
+    wallSides: s.wallSides && new Map(s.wallSides),
+    active: s.active,
+    phase: s.phase,
+    sequence: s.sequence && [...s.sequence],
+    turns: s.turns,
+  };
+}
+
+function rememberForUndo() {
+  if (isAiTurn()) return;
+  undoSnapshot = {game: copyGame(state), placementType};
+}
+
+const canUndo = () => !!state && !!undoSnapshot && state.phase !== 'finished';
+
+function undo() {
+  if (!canUndo()) return false;
+  const {game, placementType: type} = undoSnapshot;
+  undoSnapshot = null;
+  cancelAI();
+  aiPlan = null;
+  Object.assign(state, game);
+  if (!game.wallSides) delete state.wallSides;
+  placementType = type;
+  selected = null;
+  moves = [];
+  pending = null;
+  startClock();
+  render();
+  return true;
 }
 
 const freeWallSpots = (s, pos) => neighbours(s, pos).filter(n => !s.walls.has(edge(pos, n)));
@@ -309,12 +356,15 @@ $('#home').onclick = () => {
   cancelAI();
   wins.clear();
   state = null;
+  undoSnapshot = null;
   $('#game').hidden = true;
   $('#setup').hidden = false;
   selected = null;
   moves = [];
   scrollToTop();
 };
+
+$('#undo').onclick = () => undo();
 
 // « Rejouer » en fin de partie, « Clore la partie » pendant le jeu.
 $('#primary-action').onclick = () => {
@@ -340,4 +390,10 @@ if (typeof window !== 'undefined' && window.addEventListener) {
 }
 if (typeof document !== 'undefined' && document.addEventListener) {
   document.addEventListener('click', e => deselectOutsideBoard(e.target));
+  // Ctrl+Z (ou Cmd+Z) annule aussi la dernière étape, hors des champs de saisie.
+  document.addEventListener('keydown', e => {
+    if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.key.toLowerCase() !== 'z') return;
+    if (!state || $('#game').hidden || e.target?.closest?.('input, textarea, select')) return;
+    if (undo()) e.preventDefault();
+  });
 }
