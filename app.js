@@ -84,6 +84,12 @@ function startGame(settings) {
   $('#game').hidden = false;
   startClock();
   render();
+  scrollToTop();
+}
+
+// Sur téléphone, le panneau est sous le plateau : sans cela, « Rejouer » laisserait la page en bas.
+function scrollToTop() {
+  if (typeof window !== 'undefined' && window.scrollTo) window.scrollTo(0, 0);
 }
 
 // --- Actions des joueurs ----------------------------------------------------------------------
@@ -352,6 +358,7 @@ $('#home').onclick = () => {
   $('#setup').hidden = false;
   selected = null;
   moves = [];
+  scrollToTop();
 };
 
 $('#undo').onclick = () => undo();

@@ -16,7 +16,7 @@ function makeElement(){
 }
 // Scripts chargés par index.html, dans le même ordre que le navigateur.
 const scripts=[...fs.readFileSync('index.html','utf8').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]);
-function app(){
+function app(window){
   const elements=Object.fromEntries(['settings','names','setup','game','board','board-preview','board-size-description','add-player2','add-player3','remove-player2','remove-player3','optional-player2','optional-player3','turn','status','controls','hint','players','results','results-winner','results-scores','results-turns','panel-eyebrow','home','undo','primary-action','timer','timer-value','board-wrap'].map(x=>['#'+x,makeElement()]));
   elements['#settings'].elements=Object.fromEntries(['size','square','round','jokers','placement','order','duration','unlimited','name0','name1','name2','name3','type1','type2','type3'].map(x=>[x,makeElement()]));
   for(const name of ['type1','type2','type3'])elements['#settings'].elements[name].value='human';
@@ -25,7 +25,7 @@ function app(){
   Object.assign(elements['#settings'].elements.size,{value:'7'});
   for(const name of ['name0','name1','name2','name3'])elements['#settings'].elements[name].value='';
   const document={querySelector:s=>elements[s],querySelectorAll:()=>[],createElement:()=>makeElement()};
-  const context=vm.createContext({document,confirm:()=>true,setInterval:()=>1,clearInterval:()=>{},setTimeout:()=>1,clearTimeout:()=>{}});
+  const context=vm.createContext({document,confirm:()=>true,setInterval:()=>1,clearInterval:()=>{},setTimeout:()=>1,clearTimeout:()=>{},...(window?{window}:{})});
   vm.runInContext(scripts.map(file=>fs.readFileSync(file,'utf8')).join('\n'),context);
   return {context,elements};
 }
@@ -478,4 +478,17 @@ test('annuler un placement libre et bouton masqué en fin de partie',()=>{
   elements['#primary-action'].onclick();
   assert.equal(elements['#undo'].hidden,true);
   assert.equal(vm.runInContext('undo()',context),false);
+});
+
+test('Rejouer et Accueil remontent en haut de la page',()=>{
+  const scrolls=[];
+  const {context,elements}=app({scrollTo:(x,y)=>scrolls.push([x,y])});
+  elements['#settings'].onsubmit({preventDefault(){}});
+  assert.deepEqual(scrolls,[[0,0]]);
+  vm.runInContext("state.phase='finished'",context);
+  elements['#settings'].requestSubmit=()=>elements['#settings'].onsubmit({preventDefault(){}});
+  elements['#primary-action'].onclick();
+  assert.deepEqual(scrolls,[[0,0],[0,0]]);
+  elements['#home'].onclick();
+  assert.equal(scrolls.length,3);
 });
