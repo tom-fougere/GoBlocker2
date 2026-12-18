@@ -970,10 +970,10 @@ label small {
 #game {
   --active-color: #27e1c4;
   /* Intensité de la couleur du joueur actif : fond du plateau, fond des cases, halo. */
-  --fond-plateau: 16%;
-  --fond-case: 7%;
-  --halo: 1.6;
-  --bord-case: 30%;
+  --fond-plateau: 10%;
+  --fond-case: 4%;
+  --halo: 1.3;
+  --bord-case: 15%;
 }
 .board-wrap {
   position: relative;
